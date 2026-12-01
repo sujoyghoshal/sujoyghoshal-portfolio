@@ -166,9 +166,7 @@ export function Hero(p: Props) {
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted">Currently</p>
               <p className="mt-1.5 flex items-center gap-2 font-medium">
                 Software Engineer @
-                <span className="inline-flex h-6 items-center rounded-md bg-white px-1.5">
-                  <Image src="/brand/companies/capgemini.png" alt="Capgemini" width={74} height={17} className="h-[14px] w-auto" />
-                </span>
+                <Image src="/brand/companies/capgemini.png" alt="Capgemini" width={80} height={18} className="h-[16px] w-auto" />
               </p>
             </motion.div>
           </motion.div>
