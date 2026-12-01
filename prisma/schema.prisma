@@ -1,0 +1,620 @@
+// Sujoy Ghoshal — Portfolio & Freelance Platform
+// PostgreSQL + Prisma. Money is always stored in the smallest currency unit (paise / cents) as Int.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum TokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+enum SkillCategory {
+  FRONTEND
+  BACKEND
+  LANGUAGES
+  DATABASE
+  CLOUD_DEVOPS
+  TOOLS
+  AI
+}
+
+enum ProjectKind {
+  PERSONAL
+  CLIENT
+  PROFESSIONAL
+}
+
+enum InquiryStatus {
+  NEW
+  REVIEWED
+  DISCUSSION
+  PROPOSAL_SENT
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+enum ContactMethod {
+  EMAIL
+  PHONE
+  WHATSAPP
+  VIDEO_CALL
+}
+
+enum Currency {
+  INR
+  USD
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum MilestoneKind {
+  ADVANCE
+  MILESTONE
+  FINAL
+}
+
+enum MilestoneStatus {
+  PENDING
+  PAID
+}
+
+enum ClientProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+// ───────────────────────────── Auth ─────────────────────────────
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String    @unique
+  emailVerified  DateTime?
+  image          String?
+  passwordHash   String?
+  role           Role      @default(CLIENT)
+  disabled       Boolean   @default(false)
+  /// Bumped on password reset / forced sign-out; JWTs carrying an older value are rejected.
+  tokenVersion   Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  accounts       Account[]
+  sessions       Session[]
+  profile        Profile?
+  tokens         AuthToken[]
+  inquiries      Inquiry[]
+  quotations     Quotation[]
+  clientProjects ClientProject[]
+  payments       Payment[]
+  invoices       Invoice[]
+  notifications  Notification[]
+  activityLogs   ActivityLog[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+/// Email verification & password reset. Only a SHA-256 hash of the token is stored.
+model AuthToken {
+  id        String    @id @default(cuid())
+  userId    String
+  type      TokenType
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("auth_tokens")
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  phone     String?
+  company   String?
+  country   String?
+  address   String?
+  gstin     String?
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+// ───────────────────────────── Public content ─────────────────────────────
+
+model ProjectCategory {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  order    Int       @default(0)
+  projects Project[]
+
+  @@map("project_categories")
+}
+
+model Project {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  title        String
+  summary      String
+  description  String          @db.Text
+  categoryId   String
+  kind         ProjectKind     @default(PERSONAL)
+  technologies String[]
+  coverImage   String?
+  images       String[]
+  liveUrl      String?
+  githubUrl    String?
+  challenges   String?         @db.Text
+  solutions    String?         @db.Text
+  featured     Boolean         @default(false)
+  published    Boolean         @default(true)
+  order        Int             @default(0)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  category     ProjectCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([published, order])
+  @@index([categoryId])
+  @@map("projects")
+}
+
+model Service {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  title         String
+  description   String    @db.Text
+  technologies  String[]
+  deliverables  String[]
+  timeline      String?
+  /// Smallest currency unit. Null = "quote on request".
+  startingPrice Int?
+  currency      Currency  @default(INR)
+  priceNote     String?
+  icon          String    @default("code")
+  published     Boolean   @default(true)
+  order         Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  inquiries     Inquiry[]
+
+  @@index([published, order])
+  @@map("services")
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  bio       String   @db.Text
+  photo     String?
+  skills    String[]
+  linkedin  String?
+  github    String?
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, order])
+  @@map("team_members")
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  clientName  String
+  clientEmail String?
+  clientPhoto String?
+  company     String?
+  projectName String?
+  feedback    String   @db.Text
+  rating      Int      @default(5)
+  /// Testimonials submitted publicly stay unpublished until an admin approves them.
+  published   Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, order])
+  @@map("testimonials")
+}
+
+model Skill {
+  id           String        @id @default(cuid())
+  name         String
+  category     SkillCategory
+  /// Used in professional (employment) work, per resume.
+  professional Boolean       @default(false)
+  order        Int           @default(0)
+
+  @@unique([name, category])
+  @@index([category, order])
+  @@map("skills")
+}
+
+model Experience {
+  id          String    @id @default(cuid())
+  company     String
+  role        String
+  logoUrl     String?
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  summary     String?   @db.Text
+  highlights  String[]
+  tech        String[]
+  order       Int       @default(0)
+
+  @@map("experiences")
+}
+
+model Education {
+  id          String  @id @default(cuid())
+  institution String
+  degree      String
+  location    String?
+  startYear   Int
+  endYear     Int?
+  grade       String?
+  order       Int     @default(0)
+
+  @@map("education")
+}
+
+model Certification {
+  id     String  @id @default(cuid())
+  name   String
+  issuer String?
+  url    String?
+  order  Int     @default(0)
+
+  @@map("certifications")
+}
+
+model Achievement {
+  id    String @id @default(cuid())
+  title String
+  order Int    @default(0)
+
+  @@map("achievements")
+}
+
+model SocialLink {
+  id       String  @id @default(cuid())
+  platform String  @unique
+  url      String
+  order    Int     @default(0)
+  enabled  Boolean @default(true)
+
+  @@map("social_links")
+}
+
+/// Key/value JSON documents: hero, about, stats, seo, contact, branding, resume, general …
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+// ───────────────────────────── Freelance workflow ─────────────────────────────
+
+model Inquiry {
+  id              String        @id @default(cuid())
+  /// Human-friendly reference shown to the client, e.g. SG-2612-7F3K9Q
+  reference       String        @unique
+  userId          String?
+  serviceId       String?
+  fullName        String
+  email           String
+  phone           String
+  company         String?
+  title           String
+  category        String
+  description     String        @db.Text
+  budget          String
+  deadline        DateTime?
+  contactMethod   ContactMethod @default(EMAIL)
+  attachmentKey   String?
+  attachmentName  String?
+  attachmentSize  Int?
+  status          InquiryStatus @default(NEW)
+  ipHash          String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user       User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  service    Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  notes      InquiryNote[]
+  quotations Quotation[]
+  events     InquiryEvent[]
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([userId])
+  @@map("inquiries")
+}
+
+model InquiryNote {
+  id        String   @id @default(cuid())
+  inquiryId String
+  authorId  String?
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId])
+  @@map("inquiry_notes")
+}
+
+/// Status history so clients can see a timeline.
+model InquiryEvent {
+  id        String        @id @default(cuid())
+  inquiryId String
+  status    InquiryStatus
+  message   String?
+  createdAt DateTime      @default(now())
+  inquiry   Inquiry       @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId, createdAt])
+  @@map("inquiry_events")
+}
+
+model Quotation {
+  id          String          @id @default(cuid())
+  number      String          @unique
+  inquiryId   String?
+  clientId    String
+  title       String
+  scope       String          @db.Text
+  currency    Currency        @default(INR)
+  /// Computed server-side from items; never accepted from a client.
+  subtotal    Int
+  taxPercent  Int             @default(0)
+  total       Int
+  status      QuotationStatus @default(DRAFT)
+  validUntil  DateTime?
+  sentAt      DateTime?
+  acceptedAt  DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  inquiry       Inquiry?       @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+  client        User           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  items         QuotationItem[]
+  milestones    Milestone[]
+  clientProject ClientProject?
+
+  @@index([clientId, status])
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id          String    @id @default(cuid())
+  quotationId String
+  description String
+  quantity    Int       @default(1)
+  unitPrice   Int
+  amount      Int
+  order       Int       @default(0)
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId])
+  @@map("quotation_items")
+}
+
+/// Payment schedule for a quotation: advance → milestones → final.
+model Milestone {
+  id          String          @id @default(cuid())
+  quotationId String
+  title       String
+  kind        MilestoneKind   @default(MILESTONE)
+  /// Smallest currency unit, inclusive of tax share.
+  amount      Int
+  dueDate     DateTime?
+  status      MilestoneStatus @default(PENDING)
+  order       Int             @default(0)
+  paidAt      DateTime?
+  quotation   Quotation       @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  payments    Payment[]
+
+  @@index([quotationId, order])
+  @@map("milestones")
+}
+
+model ClientProject {
+  id          String              @id @default(cuid())
+  quotationId String              @unique
+  clientId    String
+  name        String
+  status      ClientProjectStatus @default(NOT_STARTED)
+  progress    Int                 @default(0)
+  startDate   DateTime?
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  quotation   Quotation           @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  client      User                @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  @@index([clientId, status])
+  @@map("client_projects")
+}
+
+model Payment {
+  id                String          @id @default(cuid())
+  userId            String
+  milestoneId       String
+  provider          PaymentProvider
+  /// Razorpay order_id or Stripe Checkout Session id
+  providerOrderId   String          @unique
+  /// Razorpay payment_id or Stripe PaymentIntent id
+  providerPaymentId String?         @unique
+  amount            Int
+  currency          Currency
+  status            PaymentStatus   @default(PENDING)
+  failureReason     String?
+  refundedAmount    Int             @default(0)
+  providerRefundId  String?
+  paidAt            DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Restrict)
+  invoice   Invoice?
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("payments")
+}
+
+model Invoice {
+  id        String   @id @default(cuid())
+  number    String   @unique
+  paymentId String   @unique
+  userId    String
+  amount    Int
+  currency  Currency
+  issuedAt  DateTime @default(now())
+  payment   Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("invoices")
+}
+
+/// Idempotency for webhooks: each provider event is processed once.
+model WebhookEvent {
+  id         String          @id
+  provider   PaymentProvider
+  type       String
+  receivedAt DateTime        @default(now())
+
+  @@map("webhook_events")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  ipHash    String?
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+/// Fixed-window rate limiting that works across serverless instances.
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limits")
+}

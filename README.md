@@ -1,0 +1,223 @@
+# Sujoy Ghoshal — Portfolio & Freelance Platform
+
+A full-stack personal portfolio and freelance agency platform: a premium black-and-white public site, plus a real business backend — project inquiries, quotations, milestone payments (Razorpay / Stripe), invoices, a client dashboard and an admin CMS.
+
+> **Content policy built in:** all seeded content comes from the resume. There are no fabricated testimonials, team members, metrics or projects. Testimonials submitted publicly stay hidden until an admin approves them, and skill indicators show *evidence* (projects using the skill, used at work) instead of self-rated percentages.
+
+---
+
+## Stack
+
+| Layer | Tech |
+| --- | --- |
+| Framework | Next.js 15 (App Router, Server Components, Server Actions), React 19, TypeScript |
+| UI | Tailwind CSS v4, shadcn/ui-style primitives (`components.json` included), Lucide icons, Framer Motion, Lenis |
+| Fonts | Inter (body), Space Grotesk (display), Geist Mono (labels) via `next/font` |
+| Database | PostgreSQL + Prisma 6 (migrations in `prisma/migrations`) |
+| Auth | Auth.js v5 — Google OAuth + email/password, email verification, password reset, RBAC |
+| Payments | Razorpay (INR) and Stripe Checkout (USD), signature-verified webhooks |
+| Files | Cloudinary (local disk fallback in development) |
+| Email | Resend, or any SMTP server (Nodemailer) |
+| Invoices | PDF generated on demand with `pdf-lib` |
+
+## Features
+
+**Public site**: loading screen, custom cursor, magnetic buttons, word-reveal headings, scroll-triggered and staggered animations, parallax hero, smooth scrolling, animated counters, a filterable project grid, project detail pages, dark/light theme. Every animation respects `prefers-reduced-motion`.
+
+**Inquiry system**: a validated form with file upload (checked by magic bytes, stored privately), a honeypot, rate limiting and a unique inquiry ID (`SG-2612-7F3K9Q`). It confirms to the client by email, notifies the admin, and records a status timeline: New → Reviewed → Discussion → Proposal Sent → Accepted → In Progress → Completed / Rejected.
+
+**Quotations & payments**
+- The admin builds a quotation (line items, tax and a payment schedule: advance → milestones → final). Totals are always computed on the server.
+- The client accepts the quotation in their dashboard, which creates a client project.
+- Each milestone is paid via Razorpay or Stripe. The browser sends only the milestone ID; the amount comes from the database.
+- A payment is marked PAID only after HMAC verification and an API re-fetch (Razorpay), or a verified webhook / session lookup (Stripe). Fulfilment is idempotent, and any amount mismatch is flagged.
+- A PDF invoice is created automatically, and admins can issue full or partial refunds through the provider API.
+- Payment statuses: Pending / Processing / Paid / Failed / Refunded.
+
+**Client dashboard**: overview, inquiries with timeline, quotations, accept/decline, pay, project progress, transaction history, invoice downloads, notifications, and profile with billing details and password.
+
+**Admin dashboard**: live stats and a revenue chart, inquiries (status, notes, attachments), quotations, client projects, clients (edit, role, disable), payments with refunds, and portfolio projects with screenshots and categories. It also covers services and prices, team, testimonials (approve), skills, resume entries, homepage content (hero, stats, contact, social links), resume / photo / logo uploads, settings (website, SEO, invoice details, payment toggles, integration status) and an audit log.
+
+---
+
+## Folder structure
+
+```
+prisma/               schema.prisma · migrations/ · seed.ts (resume data)
+public/brand/         logo-dark.svg · logo-light.svg · icon-dark.svg · icon-light.svg
+public/images/        profile.jpg
+public/resume/        Sujoy_Ghoshal_Resume.pdf
+src/
+  app/
+    (site)/           public pages: home, projects, projects/[slug], hire, privacy, terms
+    (auth)/           login, register, forgot-password, reset-password, verify-email
+    dashboard/        client dashboard
+    admin/            admin dashboard
+    api/              auth, payments (razorpay, stripe), webhooks, invoices, attachments
+    actions/          server actions (public, inquiry, auth, client, admin/*)
+    sitemap.ts · robots.ts · opengraph-image.tsx · icon.svg · manifest.ts
+  components/         ui/ · brand/ · motion/ · sections/ · site/ · forms/ · dashboard/
+  lib/                db, env, settings, content, rbac, validators, pricing, storage,
+                      email(s), rate-limit, audit, invoice-pdf, payments/*
+  auth.ts · auth.config.ts · middleware.ts
+tests/                unit tests (pricing)
+```
+
+---
+
+## Local setup
+
+Requirements: **Node 20+** and **PostgreSQL 14+** (local, Docker, or a free Neon/Supabase database).
+
+```bash
+cd SujoyGhoshal
+npm install
+cp .env.example .env          # then fill in the values (see below)
+npx auth secret               # writes AUTH_SECRET into .env.local (or use: openssl rand -base64 32)
+
+npx prisma migrate deploy     # create tables
+SEED_ADMIN_EMAIL=you@example.com SEED_ADMIN_PASSWORD='a-strong-password' npm run db:seed
+
+npm run dev                   # http://localhost:3000
+```
+
+The seed is safe to re-run: each section is inserted only when its table is empty, so admin edits are never overwritten.
+
+**Becoming admin.** Either seed an admin as above, or put your email in `ADMIN_EMAILS` and register or sign in with Google using that email. Role changes take effect immediately, because every session is re-checked against the database.
+
+**Emails in development.** With no Resend/SMTP configured, emails (verification and reset links) are printed to the terminal running `npm run dev`.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` / `npm start` | Production build / server |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (Vitest) |
+| `npm run db:migrate` | Create a new migration after editing `schema.prisma` |
+| `npm run db:deploy` | Apply migrations (production) |
+| `npm run db:seed` | Seed resume content |
+| `npm run db:studio` | Browse the database |
+
+---
+
+## Environment variables
+
+See [`.env.example`](.env.example) for the full list. **Never commit `.env`.** Secrets are read only on the server; the only public variable is `NEXT_PUBLIC_SITE_URL`.
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | ✅ | e.g. `https://sujoyghoshal.in` — used for links in emails, OG, sitemap |
+| `DATABASE_URL` / `DIRECT_URL` | ✅ | Pooled and direct Postgres URLs (they can be the same locally) |
+| `AUTH_SECRET` | ✅ | `npx auth secret` |
+| `ADMIN_EMAILS` | ✅ | Comma-separated emails that get the ADMIN role |
+| `IP_HASH_SALT` | ✅ | Random string; IPs are only stored as salted hashes |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | optional | Enables "Continue with Google" |
+| `RESEND_API_KEY` **or** `SMTP_*` | prod ✅ | Email delivery |
+| `EMAIL_FROM` | prod ✅ | e.g. `Sujoy Ghoshal <hello@yourdomain.com>` (must be a verified domain) |
+| `CLOUDINARY_*` | prod ✅ | Required on Vercel (read-only filesystem) |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET` | for INR payments | |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | for USD payments | |
+
+Pay buttons only appear when a provider is configured **and** enabled in *Admin → Settings*. Otherwise the client sees an honest "payment details will be emailed" note, never a fake checkout.
+
+---
+
+## Google OAuth setup
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/) → create or select a project.
+2. **APIs & Services → OAuth consent screen**: choose *External*, add the app name, support email and your domain, and add scopes `email`, `profile`, `openid`. Publish the app when ready.
+3. **Credentials → Create credentials → OAuth client ID** → *Web application*.
+   - Authorized JavaScript origins: `http://localhost:3000`, `https://yourdomain.com`
+   - Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google`, `https://yourdomain.com/api/auth/callback/google`
+4. Copy the client ID and secret into `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+
+Google sign-in links to an existing account with the same email. If that account had an **unverified** password, the password is removed for safety (Google proves ownership; whoever set the password may not own the address).
+
+## Razorpay setup (INR)
+
+1. Create an account at [razorpay.com](https://razorpay.com) and complete KYC for live mode. Test mode works immediately.
+2. **Dashboard → Account & Settings → API Keys** → generate a key, then set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+3. **Settings → Payment capture**: enable **automatic capture** (the verify route also captures as a fallback).
+4. **Settings → Webhooks → Add new webhook**
+   - URL: `https://yourdomain.com/api/webhooks/razorpay`
+   - Secret: a random string → `RAZORPAY_WEBHOOK_SECRET`
+   - Events: `payment.captured`, `payment.failed`, `refund.processed`
+5. Test with Razorpay's [test cards / UPI IDs](https://razorpay.com/docs/payments/payments/test-card-details/).
+
+How a payment flows:
+1. `POST /api/payments/razorpay/order` creates an order using the milestone amount from the database.
+2. Razorpay Checkout opens in the browser.
+3. `POST /api/payments/razorpay/verify` checks the HMAC signature (`order_id|payment_id`) and re-fetches the payment from Razorpay to confirm the amount and status.
+4. The webhook confirms the same payment independently.
+
+Both paths share an idempotent fulfilment function, so the payment is marked PAID once and gets exactly one invoice.
+
+## Stripe setup (international, USD)
+
+1. Create an account at [stripe.com](https://stripe.com) (availability depends on your country; Stripe India supports international payments for registered businesses).
+2. **Developers → API keys** → set `STRIPE_SECRET_KEY` (use `sk_test_…` while testing).
+3. **Developers → Webhooks → Add endpoint**
+   - URL: `https://yourdomain.com/api/webhooks/stripe`
+   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`
+   - Copy the signing secret → `STRIPE_WEBHOOK_SECRET`
+4. Local testing: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` (the CLI prints a temporary `whsec_…`).
+
+Quotations in **INR** offer Razorpay; quotations in **USD** offer Stripe (or Razorpay if Stripe isn't configured and your Razorpay account accepts international payments).
+
+## Cloudinary setup
+
+Create a free account at [cloudinary.com](https://cloudinary.com) and copy the cloud name, API key and secret into `CLOUDINARY_*`.
+- Public images and the resume go to `sujoyghoshal/<folder>`.
+- Inquiry attachments are uploaded as **authenticated** (private) assets and served only through `/api/attachments/[id]`, via short-lived signed URLs, to admins or the owning client.
+
+## Email setup
+
+**Resend (recommended):** add and verify your domain at [resend.com](https://resend.com), create an API key, then set `RESEND_API_KEY` and `EMAIL_FROM`.
+**SMTP:** set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASSWORD` (for example Gmail with an App Password, Zoho or Brevo).
+
+---
+
+## Deployment (Vercel + managed Postgres)
+
+1. **Database**: create a Postgres database on [Neon](https://neon.tech) (or Supabase / Vercel Postgres).
+   - `DATABASE_URL` = the **pooled** connection string
+   - `DIRECT_URL` = the **direct** connection string
+2. **Push the code** to a GitHub repository. `.env`, uploads and private storage are git-ignored.
+3. **Import the repo in Vercel**: framework *Next.js*, root directory `SujoyGhoshal` if it sits inside a larger repo.
+4. **Add every environment variable** from the table above in *Project → Settings → Environment Variables*, with `NEXT_PUBLIC_SITE_URL` set to your production domain.
+5. **Build command**: the default `npm run build` (it runs `prisma generate`). To apply migrations on each deploy, set the build command to `npx prisma migrate deploy && npm run build`, or run `npm run db:deploy` once from your machine against the production `DIRECT_URL`.
+6. **Seed once**: `DATABASE_URL=… DIRECT_URL=… SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run db:seed`
+7. **Add your domain** in Vercel, then update the Google OAuth redirect URI and the Razorpay/Stripe webhook URLs to the production domain.
+8. **Smoke test**: submit an inquiry, register and verify, send a quotation from admin, accept it, pay in test mode, download the invoice, then switch the keys to live.
+
+---
+
+## Security
+
+- **Authorization on the server everywhere.** Middleware only redirects; every admin page, server action and API route calls `requireAdmin()` / `requireUser()`, which reloads the user from the database (role, disabled flag, `tokenVersion`).
+- **Sessions**: Auth.js JWT in an HttpOnly, Secure, SameSite cookie. A password reset, role change or account disable bumps `tokenVersion`, which invalidates existing sessions.
+- **Passwords**: bcrypt (cost 12). Login is rate-limited per email and per IP, with no user enumeration on register or forgot-password. Verification and reset tokens are stored as SHA-256 hashes, single-use and time-limited.
+- **CSRF**: Server Actions verify Origin; JSON payment routes enforce same-origin; webhooks use HMAC signatures.
+- **Input validation**: zod on every input. Prisma parameterizes all queries (the one raw query uses tagged templates).
+- **XSS**: React escaping, escaped email templates, escaped JSON-LD, and a strict CSP plus security headers in `next.config.ts`.
+- **Uploads**: file types are detected by magic bytes (no SVG/HTML), size-limited, and private files are never publicly addressable.
+- **Payments**: amounts are computed server-side; signatures and webhooks are verified; event IDs are de-duplicated; fulfilment is idempotent; amount mismatches are flagged. Card data never touches this server.
+- **Rate limiting**: Postgres-backed, so it works across serverless instances (inquiries, testimonials, auth, payments).
+- **Audit log**: sensitive actions are recorded with the actor and a salted IP hash (*Admin → Activity log*).
+
+## Testing
+
+- `npm test` runs the pricing unit tests (totals, tax, milestone splits that always sum exactly).
+- The full flow was verified end to end against a production build with a headless browser:
+  inquiry + attachment → verification email → login → admin status, note and attachment → quotation → send → accept → signed Razorpay webhook (including a tampered-amount case) → invoice PDF → refund paths → password reset revoking old sessions.
+
+## After you deploy — content to-dos
+
+- **Team**: only you are seeded. Add your three teammates in *Admin → Team* with their real photos and links.
+- **Projects**: add GitHub and live-demo URLs, and upload real screenshots. Until then, cards show a generated "code window" cover, never fake screenshots.
+- **Testimonials**: none are seeded. Ask past clients to use "Leave a testimonial", then approve them.
+- **Stats**: the four headline numbers (10+ projects, 10+ clients, 4 team members, 100%) are editable in *Admin → Homepage content*. Keep them accurate.
+- **Social links**: LinkedIn and GitHub are seeded. Add Instagram and others in *Admin → Homepage content*.
+- **Invoice details**: add your legal name, address and GSTIN in *Admin → Settings*.
