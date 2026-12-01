@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         {p.coverImage && (
           <Reveal className="mt-14">
             <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-border">
-              <Image src={p.coverImage} alt={`${p.title} screenshot`} fill priority sizes="100vw" className="object-cover" />
+              <Image src={p.coverImage} alt={`${p.title} screenshot`} fill priority sizes="100vw" className="object-cover grayscale" />
             </div>
           </Reveal>
         )}
@@ -140,7 +140,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {p.images.map((src, i) => (
               <Reveal key={src} delay={(i % 2) * 0.1}>
                 <div className="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-border">
-                  <Image src={src} alt={`${p.title} screenshot ${i + 1}`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                  <Image src={src} alt={`${p.title} screenshot ${i + 1}`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover grayscale transition duration-700 group-hover:scale-105" />
                 </div>
               </Reveal>
             ))}

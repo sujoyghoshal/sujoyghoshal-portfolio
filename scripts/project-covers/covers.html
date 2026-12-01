@@ -1,0 +1,158 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:1000px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#050505;color:#fff;overflow:hidden}
+.stage{position:absolute;inset:0;background:radial-gradient(900px 600px at 80% -10%,#2a2a2a,transparent 60%),radial-gradient(700px 500px at 0% 110%,#1c1c1c,transparent 60%),#070707}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.win{position:absolute;left:130px;top:110px;width:1340px;height:820px;background:#111;border:1px solid #2c2c2c;border-radius:22px;overflow:hidden;box-shadow:0 60px 120px -30px #000,0 0 0 1px #ffffff08 inset}
+.bar{height:52px;border-bottom:1px solid #262626;display:flex;align-items:center;gap:10px;padding:0 20px;background:#141414}
+.dot{width:13px;height:13px;border-radius:50%;border:1.5px solid #444}
+.url{margin-left:22px;height:30px;flex:0 0 520px;border-radius:9px;background:#1b1b1b;border:1px solid #262626;color:#8a8a8a;font:14px ui-monospace,Menlo,monospace;display:flex;align-items:center;padding:0 14px}
+.body{position:absolute;top:52px;left:0;right:0;bottom:0;display:flex}
+.side{width:270px;border-right:1px solid #232323;padding:26px 20px;background:#0f0f0f}
+.main{flex:1;padding:34px 40px;position:relative}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.3px;margin-bottom:28px}
+.lm{width:30px;height:30px;border-radius:8px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.nav{height:36px;border-radius:9px;margin-bottom:6px;display:flex;align-items:center;padding:0 12px;gap:10px;color:#9a9a9a;font-size:15px}
+.nav.a{background:#1f1f1f;color:#fff}
+.ico{width:16px;height:16px;border-radius:4px;border:1.6px solid currentColor;opacity:.8}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.6px}
+.mut{color:#8d8d8d}
+.card{background:#171717;border:1px solid #272727;border-radius:16px}
+.ln{height:10px;border-radius:5px;background:#2a2a2a}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;border:1px solid #333;font:13px ui-monospace,Menlo,monospace;color:#bdbdbd;margin-right:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:15px}
+.tag{position:absolute;right:40px;bottom:-1px}
+section{display:none}section.on{display:block}
+</style></head><body>
+
+<!-- SpecGPT -->
+<section id="specgpt"><div class="stage"></div><div class="grid"></div>
+<div class="win"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">specgpt.app/chat</div></div>
+<div class="body"><div class="side"><div class="logo"><span class="lm">S</span>SpecGPT</div>
+<div class="mut" style="font-size:12px;letter-spacing:.14em;margin:6px 0 12px">SPECIFICATIONS</div>
+<div class="nav a"><i class="ico"></i>TS 38.323 · PDCP</div><div class="nav"><i class="ico"></i>TS 38.321 · MAC</div><div class="nav"><i class="ico"></i>TS 38.322 · RLC</div><div class="nav"><i class="ico"></i>TS 38.300 · NR</div><div class="nav"><i class="ico"></i>TS 23.501 · 5GS</div>
+<div style="position:absolute;bottom:26px;left:20px;width:230px" class="card"><div style="padding:14px"><div style="font-size:13px" class="mut">Vector index</div><div style="display:flex;gap:4px;margin-top:10px">
+<i style="flex:1;height:26px;background:#3a3a3a;border-radius:3px"></i><i style="flex:1;height:18px;margin-top:8px;background:#2e2e2e;border-radius:3px"></i><i style="flex:1;height:30px;margin-top:-4px;background:#4a4a4a;border-radius:3px"></i><i style="flex:1;height:14px;margin-top:12px;background:#2e2e2e;border-radius:3px"></i><i style="flex:1;height:22px;margin-top:4px;background:#3a3a3a;border-radius:3px"></i></div></div></div></div>
+<div class="main">
+<div style="display:flex;justify-content:flex-end"><div style="max-width:620px;background:#fff;color:#000;padding:16px 20px;border-radius:18px 18px 4px 18px;font-size:18px">How does PDCP handle duplicate detection for MBS bearers?</div></div>
+<div style="display:flex;gap:16px;margin-top:28px"><span class="lm" style="flex:0 0 36px;height:36px;font-size:15px">AI</span>
+<div class="card" style="flex:1;padding:22px 24px"><div style="font-size:17px;line-height:1.65;color:#e6e6e6">The receiving PDCP entity maintains a reordering window and discards PDUs whose COUNT falls outside it or that were already received. For MBS radio bearers, the same procedure applies per bearer…</div>
+<div style="margin-top:12px" class="ln"></div><div style="margin-top:10px;width:70%" class="ln"></div>
+<div style="margin-top:20px"><span class="chip">↗ TS 38.323 §5.2.2</span><span class="chip">↗ TS 38.323 §5.8</span><span class="chip">↗ TS 38.300 §16.10</span></div></div></div>
+<div style="display:flex;gap:16px;margin-top:22px;opacity:.5"><span class="lm" style="flex:0 0 36px;height:36px;font-size:15px">AI</span><div class="card" style="flex:1;padding:22px 24px"><div class="ln" style="width:85%"></div><div class="ln" style="width:60%;margin-top:12px"></div></div></div>
+<div class="card" style="position:absolute;left:40px;right:40px;bottom:32px;height:64px;display:flex;align-items:center;padding:0 12px 0 22px;gap:12px"><span class="mut" style="flex:1;font-size:17px">Ask about any 3GPP specification…</span><span class="btn">Ask ↵</span></div>
+</div></div></div></section>
+
+<!-- ShopSite -->
+<section id="shopsite"><div class="stage"></div><div class="grid"></div>
+<div class="win"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">shopsite.store</div></div>
+<div class="body" style="flex-direction:column"><div style="height:76px;border-bottom:1px solid #232323;display:flex;align-items:center;padding:0 40px;gap:30px">
+<div class="logo" style="margin:0"><span class="lm">S</span>ShopSite</div>
+<div class="card" style="flex:1;max-width:560px;height:42px;border-radius:999px;display:flex;align-items:center;padding:0 18px" ><span class="mut">⌕ Search products…</span></div>
+<span class="mut" style="margin-left:auto">Orders</span><span class="mut">Account</span><span class="btn" style="height:38px">Cart · 3</span></div>
+<div style="display:flex;flex:1"><div class="side" style="width:250px"><div class="mut" style="font-size:12px;letter-spacing:.14em;margin-bottom:14px">CATEGORIES</div>
+<div class="nav a"><i class="ico"></i>All products</div><div class="nav"><i class="ico"></i>Electronics</div><div class="nav"><i class="ico"></i>Fashion</div><div class="nav"><i class="ico"></i>Home</div><div class="nav"><i class="ico"></i>Sports</div>
+<div class="mut" style="font-size:12px;letter-spacing:.14em;margin:24px 0 14px">PRICE</div><div class="ln"></div><div style="display:flex;justify-content:space-between;margin-top:10px" class="mut"><span>Min</span><span>Max</span></div></div>
+<div class="main" style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-content:start;padding-top:30px">
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#212121,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:47%;aspect-ratio:1;border-radius:50%;background:#ffffff11"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#222222,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:64%;aspect-ratio:1;border-radius:14%;background:#ffffff12"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#232323,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:41%;aspect-ratio:1;border-radius:50%;background:#ffffff13"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#242424,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:58%;aspect-ratio:1;border-radius:14%;background:#ffffff14"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#252525,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:35%;aspect-ratio:1;border-radius:50%;background:#ffffff15"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#262626,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:52%;aspect-ratio:1;border-radius:14%;background:#ffffff16"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#272727,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:69%;aspect-ratio:1;border-radius:50%;background:#ffffff17"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+<div class="card" style="overflow:hidden"><div style="height:200px;background:linear-gradient(135deg,#282828,#151515);position:relative"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:46%;aspect-ratio:1;border-radius:14%;background:#ffffff18"></div></div></div><div style="padding:14px 16px"><div class="ln" style="width:75%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:10px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="ln" style="width:30%;height:14px;background:#555"></div><span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">+</span></div></div></div>
+</div></div></div></div></section>
+
+<!-- Car showroom -->
+<section id="carshowroom"><div class="stage"></div><div class="grid"></div>
+<div class="win"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">showroom.admin/dashboard</div></div>
+<div class="body"><div class="side"><div class="logo"><span class="lm">C</span>Showroom</div>
+<div class="nav a"><i class="ico"></i>Dashboard</div><div class="nav"><i class="ico"></i>Inventory</div><div class="nav"><i class="ico"></i>Customers</div><div class="nav"><i class="ico"></i>Bookings</div><div class="nav"><i class="ico"></i>Sales</div><div class="nav"><i class="ico"></i>Invoices</div></div>
+<div class="main"><div style="display:flex;align-items:center;justify-content:space-between"><div class="h1">Dashboard</div><span class="btn">+ Add vehicle</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px">
+<div class="card" style="padding:18px"><div class="mut" style="font-size:14px">Inventory</div><div class="ln" style="width:50%;height:22px;margin-top:14px;background:#4a4a4a"></div></div>
+<div class="card" style="padding:18px"><div class="mut" style="font-size:14px">Bookings</div><div class="ln" style="width:40%;height:22px;margin-top:14px;background:#4a4a4a"></div></div>
+<div class="card" style="padding:18px"><div class="mut" style="font-size:14px">Sales</div><div class="ln" style="width:60%;height:22px;margin-top:14px;background:#4a4a4a"></div></div>
+<div class="card" style="padding:18px"><div class="mut" style="font-size:14px">Invoices</div><div class="ln" style="width:35%;height:22px;margin-top:14px;background:#4a4a4a"></div></div></div>
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px">
+<div class="card" style="padding:22px;height:300px"><div style="font-weight:600">Sales overview</div><div style="display:flex;align-items:flex-end;gap:14px;height:210px;margin-top:22px">
+<i style="flex:1;height:40%;background:#333;border-radius:6px 6px 0 0"></i><i style="flex:1;height:55%;background:#3a3a3a;border-radius:6px 6px 0 0"></i><i style="flex:1;height:48%;background:#333;border-radius:6px 6px 0 0"></i><i style="flex:1;height:70%;background:#484848;border-radius:6px 6px 0 0"></i><i style="flex:1;height:62%;background:#3f3f3f;border-radius:6px 6px 0 0"></i><i style="flex:1;height:85%;background:#d9d9d9;border-radius:6px 6px 0 0"></i><i style="flex:1;height:74%;background:#555;border-radius:6px 6px 0 0"></i></div></div>
+<div class="card" style="padding:22px"><div style="font-weight:600">Recent bookings</div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span style="width:38px;height:38px;border-radius:10px;background:#262626;display:flex;align-items:center;justify-content:center">🚗</span><div style="flex:1"><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:40%;margin-top:8px"></div></div><span class="chip" style="margin:0">Booked</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span style="width:38px;height:38px;border-radius:10px;background:#262626;display:flex;align-items:center;justify-content:center">🚗</span><div style="flex:1"><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:40%;margin-top:8px"></div></div><span class="chip" style="margin:0">Booked</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span style="width:38px;height:38px;border-radius:10px;background:#262626;display:flex;align-items:center;justify-content:center">🚗</span><div style="flex:1"><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:40%;margin-top:8px"></div></div><span class="chip" style="margin:0">Booked</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span style="width:38px;height:38px;border-radius:10px;background:#262626;display:flex;align-items:center;justify-content:center">🚗</span><div style="flex:1"><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:40%;margin-top:8px"></div></div><span class="chip" style="margin:0">Booked</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span style="width:38px;height:38px;border-radius:10px;background:#262626;display:flex;align-items:center;justify-content:center">🚗</span><div style="flex:1"><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:40%;margin-top:8px"></div></div><span class="chip" style="margin:0">Booked</span></div>
+</div></div>
+<div class="card" style="margin-top:16px;padding:6px 22px">
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:20px;align-items:center;height:50px;border-bottom:1px solid #242424"><div class="ln" style="width:60%;background:#3a3a3a"></div><div class="ln" style="width:50%"></div><div class="ln" style="width:40%"></div><span class="chip" style="width:fit-content">In stock</span></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:20px;align-items:center;height:50px;border-bottom:1px solid #242424"><div class="ln" style="width:60%;background:#3a3a3a"></div><div class="ln" style="width:50%"></div><div class="ln" style="width:40%"></div><span class="chip" style="width:fit-content">In stock</span></div>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:20px;align-items:center;height:50px;border-bottom:1px solid #242424"><div class="ln" style="width:60%;background:#3a3a3a"></div><div class="ln" style="width:50%"></div><div class="ln" style="width:40%"></div><span class="chip" style="width:fit-content">In stock</span></div>
+</div></div></div></div></section>
+
+<!-- Pizza tracker -->
+<section id="pizza"><div class="stage"></div><div class="grid"></div>
+<div class="win"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">pizzatracker.app/order/live</div></div>
+<div class="body"><div class="main" style="padding:50px 70px">
+<div style="display:flex;align-items:center;gap:14px"><span style="width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px #ffffff22"></span><span class="mut" style="font:14px ui-monospace,Menlo,monospace;letter-spacing:.14em">LIVE · SOCKET.IO</span></div>
+<div class="h1" style="font-size:46px;margin-top:18px">Your pizza is in the oven 🍕</div>
+<div class="mut" style="font-size:19px;margin-top:10px">Updates arrive in real time — no refresh needed.</div>
+<div style="position:relative;margin-top:70px;height:150px">
+<div style="position:absolute;left:40px;right:40px;top:28px;height:4px;background:#2a2a2a;border-radius:2px"></div>
+<div style="position:absolute;left:40px;width:52%;top:28px;height:4px;background:#fff;border-radius:2px"></div>
+<div style="display:flex;justify-content:space-between">
+<div style="width:120px;text-align:center"><div style="width:60px;height:60px;margin:0 auto;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;position:relative;z-index:1">✓</div><div style="margin-top:16px;font-size:16px;color:#fff">Order placed</div></div>
+<div style="width:120px;text-align:center"><div style="width:60px;height:60px;margin:0 auto;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;position:relative;z-index:1">✓</div><div style="margin-top:16px;font-size:16px;color:#fff">Preparing</div></div>
+<div style="width:120px;text-align:center"><div style="width:60px;height:60px;margin:0 auto;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;position:relative;z-index:1">3</div><div style="margin-top:16px;font-size:16px;color:#fff">Baking</div></div>
+<div style="width:120px;text-align:center"><div style="width:60px;height:60px;margin:0 auto;border-radius:50%;background:#151515;border:2px solid #3a3a3a;color:#777;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;position:relative;z-index:1">4</div><div style="margin-top:16px;font-size:16px;color:#777">Out for delivery</div></div>
+<div style="width:120px;text-align:center"><div style="width:60px;height:60px;margin:0 auto;border-radius:50%;background:#151515;border:2px solid #3a3a3a;color:#777;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;position:relative;z-index:1">5</div><div style="margin-top:16px;font-size:16px;color:#777">Delivered</div></div>
+</div></div>
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:20px">
+<div class="card" style="height:300px;position:relative;overflow:hidden"><div style="position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 2px,transparent 2px),linear-gradient(90deg,#ffffff0a 2px,transparent 2px);background-size:48px 48px"></div>
+<svg width="100%" height="100%" viewBox="0 0 600 300" style="position:absolute;inset:0"><path d="M60 240 C 160 240, 180 120, 300 140 S 470 70, 540 60" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="10 10"/><circle cx="60" cy="240" r="11" fill="#fff"/><circle cx="540" cy="60" r="14" fill="none" stroke="#fff" stroke-width="4"/></svg></div>
+<div class="card" style="padding:24px"><div style="font-weight:600;font-size:18px">Order details</div>
+<div style="display:flex;justify-content:space-between;margin-top:22px"><div class="ln" style="width:55%;background:#3a3a3a"></div><div class="ln" style="width:20%"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:18px"><div class="ln" style="width:45%;background:#3a3a3a"></div><div class="ln" style="width:20%"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:18px"><div class="ln" style="width:35%;background:#3a3a3a"></div><div class="ln" style="width:20%"></div></div>
+<div style="border-top:1px solid #2a2a2a;margin-top:24px;padding-top:20px;display:flex;justify-content:space-between;align-items:center"><span class="mut">Status</span><span class="btn" style="height:34px">Baking</span></div></div>
+</div></div></div></div></section>
+
+<!-- School management -->
+<section id="school"><div class="stage"></div><div class="grid"></div>
+<div class="win"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">school.manage/students</div></div>
+<div class="body"><div class="side"><div class="logo"><span class="lm">E</span>SchoolMS</div>
+<div class="nav"><i class="ico"></i>Overview</div><div class="nav a"><i class="ico"></i>Students</div><div class="nav"><i class="ico"></i>Teachers</div><div class="nav"><i class="ico"></i>Classes</div><div class="nav"><i class="ico"></i>Attendance</div><div class="nav"><i class="ico"></i>Exams & results</div><div class="nav"><i class="ico"></i>Fees</div></div>
+<div class="main"><div style="display:flex;align-items:center;justify-content:space-between"><div class="h1">Students</div><div style="display:flex;gap:10px"><span class="chip" style="height:40px">Class ▾</span><span class="btn">+ Enrol student</span></div></div>
+<div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:26px">
+<div class="card" style="padding:6px 22px"><div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:48px;align-items:center;border-bottom:1px solid #242424" class="mut"><span></span><span style="font-size:13px;letter-spacing:.1em">NAME</span><span style="font-size:13px;letter-spacing:.1em">CLASS</span><span style="font-size:13px;letter-spacing:.1em">ATTENDANCE</span></div>
+<div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:62px;align-items:center;border-bottom:1px solid #222"><span style="width:36px;height:36px;border-radius:50%;background:#2a2a2a"></span><div><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:8px"></div></div><div class="ln" style="width:40%"></div><div style="height:6px;border-radius:3px;background:#262626"><div style="height:100%;width:82%;border-radius:3px;background:#d0d0d0"></div></div></div>
+<div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:62px;align-items:center;border-bottom:1px solid #222"><span style="width:36px;height:36px;border-radius:50%;background:#2a2a2a"></span><div><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:8px"></div></div><div class="ln" style="width:40%"></div><div style="height:6px;border-radius:3px;background:#262626"><div style="height:100%;width:64%;border-radius:3px;background:#d0d0d0"></div></div></div>
+<div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:62px;align-items:center;border-bottom:1px solid #222"><span style="width:36px;height:36px;border-radius:50%;background:#2a2a2a"></span><div><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:8px"></div></div><div class="ln" style="width:40%"></div><div style="height:6px;border-radius:3px;background:#262626"><div style="height:100%;width:91%;border-radius:3px;background:#d0d0d0"></div></div></div>
+<div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:62px;align-items:center;border-bottom:1px solid #222"><span style="width:36px;height:36px;border-radius:50%;background:#2a2a2a"></span><div><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:8px"></div></div><div class="ln" style="width:40%"></div><div style="height:6px;border-radius:3px;background:#262626"><div style="height:100%;width:73%;border-radius:3px;background:#d0d0d0"></div></div></div>
+<div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:62px;align-items:center;border-bottom:1px solid #222"><span style="width:36px;height:36px;border-radius:50%;background:#2a2a2a"></span><div><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:8px"></div></div><div class="ln" style="width:40%"></div><div style="height:6px;border-radius:3px;background:#262626"><div style="height:100%;width:58%;border-radius:3px;background:#d0d0d0"></div></div></div>
+<div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:62px;align-items:center;border-bottom:1px solid #222"><span style="width:36px;height:36px;border-radius:50%;background:#2a2a2a"></span><div><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:8px"></div></div><div class="ln" style="width:40%"></div><div style="height:6px;border-radius:3px;background:#262626"><div style="height:100%;width:87%;border-radius:3px;background:#d0d0d0"></div></div></div>
+<div style="display:grid;grid-template-columns:44px 2fr 1fr 1fr;gap:16px;height:62px;align-items:center;border-bottom:1px solid #222"><span style="width:36px;height:36px;border-radius:50%;background:#2a2a2a"></span><div><div class="ln" style="width:70%;background:#3a3a3a"></div><div class="ln" style="width:45%;margin-top:8px"></div></div><div class="ln" style="width:40%"></div><div style="height:6px;border-radius:3px;background:#262626"><div style="height:100%;width:69%;border-radius:3px;background:#d0d0d0"></div></div></div>
+</div>
+<div><div class="card" style="padding:22px"><div style="font-weight:600">Weekly attendance</div><div style="display:flex;align-items:flex-end;gap:12px;height:170px;margin-top:20px">
+<i style="flex:1;height:70%;background:#3a3a3a;border-radius:6px 6px 0 0"></i><i style="flex:1;height:82%;background:#444;border-radius:6px 6px 0 0"></i><i style="flex:1;height:76%;background:#3a3a3a;border-radius:6px 6px 0 0"></i><i style="flex:1;height:90%;background:#d9d9d9;border-radius:6px 6px 0 0"></i><i style="flex:1;height:66%;background:#3a3a3a;border-radius:6px 6px 0 0"></i></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px" class="mut"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div></div>
+<div class="card" style="padding:22px;margin-top:16px"><div style="font-weight:600">Timetable</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px">
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#3a3a3a"></i>
+<i style="height:34px;border-radius:6px;background:#d0d0d0"></i>
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#3a3a3a"></i>
+<i style="height:34px;border-radius:6px;background:#d0d0d0"></i>
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#3a3a3a"></i>
+<i style="height:34px;border-radius:6px;background:#d0d0d0"></i>
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#262626"></i>
+<i style="height:34px;border-radius:6px;background:#3a3a3a"></i>
+</div></div></div></div></div></div></div></section>
+<script>document.getElementById(location.search.slice(1)).classList.add('on')</script>
+</body></html>

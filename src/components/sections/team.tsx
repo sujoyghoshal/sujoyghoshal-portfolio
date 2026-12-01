@@ -32,7 +32,7 @@ export function Team({ members }: { members: TeamMember[] }) {
                       alt={m.name}
                       fill
                       sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover object-[45%_38%] grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0"
+                      className="object-cover object-[45%_38%] grayscale transition duration-700 group-hover:scale-105"
                     />
                   ) : (
                     <div className="bg-grid flex h-full items-center justify-center font-display text-6xl font-semibold text-muted">{initials(m.name)}</div>

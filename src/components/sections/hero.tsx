@@ -139,7 +139,7 @@ export function Hero(p: Props) {
                 fill
                 priority
                 sizes="(min-width: 1024px) 40vw, 90vw"
-                className="object-cover object-[45%_38%] grayscale-[35%] transition duration-700 hover:grayscale-0"
+                className="object-cover object-[45%_38%] grayscale contrast-[1.05]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6">

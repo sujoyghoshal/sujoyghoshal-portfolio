@@ -50,7 +50,7 @@ export function ProjectCard({ p, priority }: { p: ProjectCardData; priority?: bo
         <div className="relative aspect-[16/10] overflow-hidden rounded-t-[inherit] border-b border-border">
           <div className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]">
             {p.coverImage ? (
-              <Image src={p.coverImage} alt={`${p.title} screenshot`} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover" priority={priority} />
+              <Image src={p.coverImage} alt={`${p.title} screenshot`} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover grayscale" priority={priority} />
             ) : (
               <GeneratedCover slug={p.slug} tech={p.technologies} />
             )}

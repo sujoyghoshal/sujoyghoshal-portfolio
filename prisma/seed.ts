@@ -49,6 +49,7 @@ async function main() {
       data: [
         {
           slug: "specgpt-ai-5g-spec-assistant",
+          coverImage: "/images/projects/specgpt-ai-5g-spec-assistant.png",
           title: "SpecGPT — AI 5G Spec Assistant",
           summary: "A full-stack GenAI RAG app that answers questions about 5G / 3GPP specifications, with source citations.",
           description:
@@ -63,6 +64,7 @@ async function main() {
         },
         {
           slug: "shopsite-ecommerce",
+          coverImage: "/images/projects/shopsite-ecommerce.png",
           title: "ShopSite — E-Commerce Web Application",
           summary: "A full-stack MERN e-commerce site with catalogue, search, cart, checkout, order history and an admin panel.",
           description:
@@ -75,6 +77,7 @@ async function main() {
         },
         {
           slug: "car-showroom-management-system",
+          coverImage: "/images/projects/car-showroom-management-system.png",
           title: "Car Showroom Management System",
           summary: "A showroom management application built for a real freelance client — inventory, customers, bookings, sales and invoices.",
           description:
@@ -89,6 +92,7 @@ async function main() {
         },
         {
           slug: "real-time-pizza-tracker",
+          coverImage: "/images/projects/real-time-pizza-tracker.png",
           title: "Real-Time Pizza Tracker",
           summary: "A real-time order tracking app built with Node.js, Socket.io and MongoDB.",
           description: "A real-time pizza order tracker built with Node.js, Socket.io and MongoDB.",
@@ -99,6 +103,7 @@ async function main() {
         },
         {
           slug: "school-management-system",
+          coverImage: "/images/projects/school-management-system.png",
           title: "School Management System",
           summary: "A school management system built with Spring Boot and MySQL.",
           description: "A school management system built with Spring Boot and MySQL.",
