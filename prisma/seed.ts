@@ -200,6 +200,7 @@ async function main() {
       data: [
         { platform: "linkedin", url: "https://linkedin.com/in/sujoyghoshal", order: 1 },
         { platform: "github", url: "https://github.com/sujoyghoshal", order: 2 },
+        { platform: "instagram", url: "https://www.instagram.com/sujoyghoshal25/", order: 3 },
       ],
     }),
   );
