@@ -34,6 +34,16 @@ export async function markPaymentPaid(opts: {
       return { payment, created: false as const, mismatch: true as const };
     }
 
+    // The milestone was already paid by ANOTHER payment (e.g. two tabs): record the money, flag it for refund,
+    // and don't mark the milestone or create a second invoice.
+    if (payment.milestone.status === "PAID") {
+      const dup = await tx.payment.updateMany({
+        where: { id: payment.id, status: { in: ["PENDING", "PROCESSING", "FAILED"] } },
+        data: { status: "PAID", providerPaymentId: opts.providerPaymentId, paidAt: new Date(), failureReason: "Duplicate payment: milestone was already paid. Refund required." },
+      });
+      return { payment, created: false as const, duplicate: dup.count === 1 };
+    }
+
     // Conditional update guards against concurrent webhook + verify calls.
     const updated = await tx.payment.updateMany({
       where: { id: payment.id, status: { in: ["PENDING", "PROCESSING", "FAILED"] } },
@@ -70,6 +80,11 @@ export async function markPaymentPaid(opts: {
   if ("mismatch" in result && result.mismatch) {
     await notifyAdmins("⚠ Payment amount mismatch", `Order ${opts.providerOrderId} reported ${opts.amount} ${opts.currency}. Review before refunding or fulfilling.`, "/admin/payments?status=FAILED");
     await audit("payment.amount_mismatch", "payment", result.payment.id, null, { reported: opts.amount, currency: opts.currency });
+  }
+  if ("duplicate" in result && result.duplicate) {
+    const label = formatMoney(result.payment.amount, result.payment.currency);
+    await notifyAdmins("⚠ Duplicate payment — refund needed", `${label} via ${result.payment.provider} for a milestone that was already paid. Refund it from Admin → Payments.`, "/admin/payments");
+    await audit("payment.duplicate", "payment", result.payment.id, null, { provider: result.payment.provider });
   }
   if (result.created) {
     const user = await db.user.findUnique({ where: { id: result.payment.userId }, select: { email: true } });

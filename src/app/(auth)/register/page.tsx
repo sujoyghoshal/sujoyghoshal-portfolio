@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RegisterForm } from "@/components/forms/auth-forms";
-import { Divider, GitHubButton, GoogleButton, LinkedInButton } from "@/components/forms/google-button";
+import { Divider, GoogleButton, SocialIconRow } from "@/components/forms/google-button";
 import { emailOtpEnabled, integrations } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
 import { Alert } from "@/components/ui/misc";
@@ -24,8 +24,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
               <>
                 <div className="space-y-3">
                   {integrations.google && <GoogleButton callbackUrl="/dashboard" />}
-                  {integrations.github && <GitHubButton callbackUrl="/dashboard" />}
-                  {integrations.linkedin && <LinkedInButton callbackUrl="/dashboard" />}
+                  <SocialIconRow callbackUrl="/dashboard" github={integrations.github} linkedin={integrations.linkedin} />
                 </div>
                 <Divider />
               </>

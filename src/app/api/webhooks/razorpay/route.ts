@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const eventId = req.headers.get("x-razorpay-event-id");
   const event = JSON.parse(raw) as {
     event: string;
-    payload: { payment?: { entity: { id: string; order_id: string; amount: number; currency: string; error_description?: string } }; refund?: { entity: { id: string; payment_id: string; amount: number } } };
+    payload: { payment?: { entity: { id: string; order_id: string; amount: number; currency: string; amount_refunded?: number; error_description?: string } }; refund?: { entity: { id: string; payment_id: string; amount: number } } };
   };
 
   if (eventId) {
@@ -34,7 +34,10 @@ export async function POST(req: Request) {
         const r = event.payload.refund?.entity;
         if (r) {
           const existing = await db.payment.findUnique({ where: { providerPaymentId: r.payment_id } });
-          if (existing) await markRefunded({ providerPaymentId: r.payment_id }, Math.min(existing.amount, existing.refundedAmount + r.amount), r.id);
+          // Use Razorpay's running total (not +r.amount): refunds started from Admin are already recorded,
+          // so adding again would double-count a partial refund.
+          const total = typeof p?.amount_refunded === "number" ? p.amount_refunded : Math.max(existing?.refundedAmount ?? 0, r.amount);
+          if (existing) await markRefunded({ providerPaymentId: r.payment_id }, Math.min(existing.amount, total), r.id);
         }
         break;
       }

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Smartphone } from "lucide-react";
 import { LoginForm } from "@/components/forms/auth-forms";
 import { EmailCodeForm } from "@/components/forms/email-code-form";
-import { GitHubButton, GoogleButton, LinkedInButton } from "@/components/forms/google-button";
+import { GoogleButton, SocialIconRow } from "@/components/forms/google-button";
 import { PhoneCodeForm } from "@/components/forms/phone-code-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Alert } from "@/components/ui/misc";
@@ -19,6 +19,7 @@ const ERRORS: Record<string, string> = {
   OAuthAccountNotLinked: "This email is already registered with a different sign-in method.",
   AccessDenied: "Access denied. Your account may be disabled, or your Google/GitHub/LinkedIn email isn't verified.",
   Configuration: "Sign-in is temporarily unavailable. Please try again later.",
+  OAuthCallbackError: "That sign-in provider couldn't complete the login. Try another option or try again later.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string; method?: string }> }) {
@@ -59,8 +60,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {view === "choices" && (
           <>
             {integrations.google && <GoogleButton callbackUrl={cb} />}
-            {integrations.github && <GitHubButton callbackUrl={cb} />}
-            {integrations.linkedin && <LinkedInButton callbackUrl={cb} />}
+            <SocialIconRow callbackUrl={cb} github={integrations.github} linkedin={integrations.linkedin} />
             {phoneOtp && (
               <Link href={loginHref("phone")} className={mobileButton}>
                 <Smartphone aria-hidden /> Continue with mobile number

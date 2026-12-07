@@ -26,11 +26,17 @@ export async function POST(req: Request) {
       throw new PaymentError("Payment verification failed.");
     }
 
-    const rp = await razorpay().payments.fetch(paymentId);
+    let rp = await razorpay().payments.fetch(paymentId);
     if (rp.order_id !== orderId) throw new PaymentError("Payment does not belong to this order.");
     if (rp.status === "authorized") {
       // Auto-capture is recommended in the Razorpay dashboard; capture here as a fallback.
-      await razorpay().payments.capture(paymentId, Number(rp.amount), rp.currency);
+      // If Razorpay auto-captured at the same moment, capture() fails; re-check instead of erroring.
+      try {
+        await razorpay().payments.capture(paymentId, Number(rp.amount), rp.currency);
+      } catch {
+        rp = await razorpay().payments.fetch(paymentId);
+        if (rp.status !== "captured") throw new PaymentError("Payment could not be captured yet. We'll update you shortly.");
+      }
     } else if (rp.status !== "captured") {
       await db.payment.update({ where: { id: payment.id }, data: { status: "PROCESSING", providerPaymentId: paymentId } });
       return NextResponse.json({ status: "PROCESSING" });
