@@ -233,21 +233,10 @@ Create a free account at [cloudinary.com](https://cloudinary.com) and copy the c
 2. **Push the code** to a GitHub repository. `.env`, uploads and private storage are git-ignored.
 3. **Import the repo in Vercel**: framework *Next.js*, root directory `SujoyGhoshal` if it sits inside a larger repo.
 4. **Add every environment variable** from the table above in *Project → Settings → Environment Variables*, with `NEXT_PUBLIC_SITE_URL` set to your production domain.
-5. **Build command**: the default `npm run build` (it runs `prisma generate`). To apply migrations on each deploy, set the build command to `npx prisma migrate deploy && npm run build`, or run `npm run db:deploy` once from your machine against the production `DIRECT_URL`.
+5. **Build command**: set in [`vercel.json`](vercel.json) to `npx prisma migrate deploy && npm run build`, so committed migrations are applied to the production database on every deploy (needs `DATABASE_URL` and `DIRECT_URL` in Vercel). If a migration fails, the build fails and the previous deployment stays live.
 6. **Seed once**: `DATABASE_URL=… DIRECT_URL=… SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run db:seed`
 7. **Add your domain** in Vercel, then update the Google OAuth redirect URI and the Razorpay/Stripe webhook URLs to the production domain.
 8. **Smoke test**: submit an inquiry, register and verify, send a quotation from admin, accept it, pay in test mode, download the invoice, then switch the keys to live.
-
-## Deployment on Render
-
-1. In Render, create a Blueprint from the repository and branch that contain [`render.yaml`](render.yaml). The Blueprint defines a paid web service with 0.5 CPU and 512 MB of RAM. It applies committed Prisma migrations before the Next.js build, because the build uses PostgreSQL.
-2. Supply the production database URLs when Render prompts for them. Reuse the existing PostgreSQL database to keep accounts, quotations, and payment history. For a new database, run `npm run db:seed` once to populate the portfolio. If the web service and Render Postgres are in the same region, use the database's internal URL. A direct connection can serve as both `DATABASE_URL` and `DIRECT_URL`.
-3. Set `NEXT_PUBLIC_SITE_URL` to the site's planned HTTPS address. Reuse `AUTH_SECRET` and `IP_HASH_SALT` from the current production deployment if available. For a new site, generate each independently with `openssl rand -base64 32`. Set `ADMIN_EMAILS` to the email addresses that should have admin access.
-4. In the service's Environment settings, configure email delivery and Cloudinary using the variable names in [`.env.example`](.env.example). Cloudinary keeps uploads available across redeploys. If you use Google sign-in, also configure its credentials and add `https://YOUR-DOMAIN/api/auth/callback/google` to the OAuth client.
-5. Check the new service on its `onrender.com` address. In the service's Custom Domains settings, add your domain and apply the DNS records Render provides. Verify HTTPS and sign-in on the custom domain before retiring the old service.
-6. In Razorpay Test Mode, configure the webhook at `https://YOUR-DOMAIN/api/webhooks/razorpay` and set the matching test credentials and webhook secret in Render. Complete a test checkout and check the invoice and webhook delivery. Then use the live credentials and the live webhook secret. If your live key uses an IP allowlist, enter every assigned dedicated outbound IPv4 address for the Render service.
-
----
 
 ## Security
 
