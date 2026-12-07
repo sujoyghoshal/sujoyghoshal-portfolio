@@ -16,6 +16,8 @@ export const env = {
 
 export const integrations = {
   google: Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET),
+  github: Boolean(process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET),
+  linkedin: Boolean(process.env.AUTH_LINKEDIN_ID && process.env.AUTH_LINKEDIN_SECRET),
   resend: Boolean(process.env.RESEND_API_KEY),
   smtp: Boolean(process.env.SMTP_HOST),
   cloudinary: Boolean(
@@ -26,3 +28,33 @@ export const integrations = {
   stripe: Boolean(process.env.STRIPE_SECRET_KEY),
   stripeWebhook: Boolean(process.env.STRIPE_WEBHOOK_SECRET),
 };
+
+export const preferSmtp = process.env.EMAIL_TRANSPORT === "smtp";
+
+export const emailOtpEnabled = Boolean(
+  (process.env.AUTH_OTP_SECRET?.length ?? 0) >= 32 &&
+  (process.env.EMAIL_FROM || "").trim() &&
+  (preferSmtp ? integrations.smtp : integrations.resend || integrations.smtp),
+);
+
+const firebaseProjectId = process.env.FIREBASE_PROJECT_ID?.trim() ?? "";
+const firebaseApiKey = process.env.FIREBASE_API_KEY?.trim() ?? "";
+
+/**
+ * Firebase Phone Auth. These values are the public web-app config from the Firebase console
+ * (not secrets); they are read at runtime and passed to the phone form, so no rebuild is needed.
+ * The browser sends the SMS through Firebase; the server only trusts Google-signed ID tokens.
+ */
+/** Set MOBILE_LOGIN_ENABLED="false" to hide mobile login everywhere while keeping the Firebase setup. */
+const mobileLoginEnabled = process.env.MOBILE_LOGIN_ENABLED?.trim().toLowerCase() !== "false";
+
+export const firebasePhoneConfig = mobileLoginEnabled && /^[a-z0-9-]{4,40}$/.test(firebaseProjectId) && /^AIza[\w-]{20,}$/.test(firebaseApiKey)
+  ? {
+      apiKey: firebaseApiKey,
+      projectId: firebaseProjectId,
+      authDomain: process.env.FIREBASE_AUTH_DOMAIN?.trim() || `${firebaseProjectId}.firebaseapp.com`,
+      appId: process.env.FIREBASE_APP_ID?.trim() || undefined,
+    }
+  : null;
+
+export type FirebasePhoneConfig = NonNullable<typeof firebasePhoneConfig>;

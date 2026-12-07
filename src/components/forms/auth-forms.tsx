@@ -8,9 +8,10 @@ import {
   registerAction,
   resendVerificationAction,
   resetPasswordAction,
+  verifyEmailAction,
   type AuthState,
 } from "@/app/actions/auth";
-import { Field, Input } from "@/components/ui/input";
+import { Field, IndianMobileInput, Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Alert } from "@/components/ui/misc";
 
@@ -73,6 +74,9 @@ export function RegisterForm({ defaultEmail }: { defaultEmail?: string }) {
       <Field label="Email" name="email" error={e.email}>
         <Input id="email" name="email" type="email" autoComplete="email" defaultValue={defaultEmail} required />
       </Field>
+      <Field label="Mobile number (optional)" name="phone" error={e.phone}>
+        <IndianMobileInput name="phone" />
+      </Field>
       <Field label="Password" name="password" error={e.password} hint="8+ characters with a letter and a number">
         <PasswordInput name="password" autoComplete="new-password" invalid={!!e.password} />
       </Field>
@@ -83,6 +87,25 @@ export function RegisterForm({ defaultEmail }: { defaultEmail?: string }) {
       <SubmitButton className="w-full" size="lg" pendingText="Creating account…">
         Create account
       </SubmitButton>
+    </form>
+  );
+}
+
+export function VerifyEmailForm({ token }: { token: string }) {
+  const [state, action] = useActionState<AuthState, FormData>(verifyEmailAction, {});
+  return state.ok ? (
+    <div className="space-y-4">
+      <Alert tone="success">{state.message}</Alert>
+      <Link href="/login" className="inline-flex h-11 w-full items-center justify-center rounded-full bg-fg text-sm font-medium text-bg">Sign in</Link>
+    </div>
+  ) : (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="token" value={token} />
+      <Field label="Your account password" name="password" hint="Use the password you chose when you signed up.">
+        <PasswordInput name="password" autoComplete="current-password" />
+      </Field>
+      {state.message && <Alert tone="error">{state.message}</Alert>}
+      <SubmitButton size="lg" className="w-full" pendingText="Verifying…">Confirm email</SubmitButton>
     </form>
   );
 }

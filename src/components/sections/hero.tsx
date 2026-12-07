@@ -1,11 +1,9 @@
-"use client";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
-import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Asterisk, Braces, Download, MapPin } from "lucide-react";
 import { Magnetic } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 
 type Props = {
   heading: string;
@@ -14,173 +12,103 @@ type Props = {
   title: string;
   intro: string;
   location: string;
-  photo: string;
-  resumeUrl: string;
+  photo: string | null;
+  resumeUrl: string | null;
   resumeName: string;
   availability: "available" | "limited" | "unavailable";
   availabilityText: string;
   tech: string[];
 };
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const availabilityColors = {
+  available: "bg-emerald-500",
+  limited: "bg-amber-500",
+  unavailable: "bg-muted",
+};
 
 export function Hero(p: Props) {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const yImg = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const yText = useTransform(scrollYProgress, [0, 1], [0, -60]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const words = p.heading.split(" ");
-  const dot = { available: "bg-emerald-400 animate-pulse-dot", limited: "bg-amber-400", unavailable: "bg-zinc-500" }[p.availability];
+  const words = p.heading.trim().split(/\s+/);
+  const accentStart = Math.max(1, words.length - 2);
+  const opening = words.slice(0, accentStart).join(" ");
+  const ending = words.slice(accentStart).join(" ");
 
   return (
-    <section ref={ref} id="home" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16">
-      {/* Animated background */}
-      <div aria-hidden className="absolute inset-0 -z-10">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_70%)]" />
-        <motion.div
-          className="absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--fg)_12%,transparent),transparent_60%)] blur-2xl"
-          animate={{ scale: [1, 1.08, 1], opacity: [0.8, 1, 0.8] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute bottom-0 right-[-10rem] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,#c0c0c8_18%,transparent),transparent_65%)] blur-3xl"
-          animate={{ x: [0, -40, 0], y: [0, -30, 0] }}
-          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </div>
-
-      <div className="container-x grid items-center gap-14 lg:grid-cols-12">
-        <motion.div style={{ y: yText, opacity: fade }} className="lg:col-span-7">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease }}
-            className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-border bg-card/60 py-1.5 pl-2.5 pr-4 text-xs text-muted backdrop-blur"
-          >
-            <span className={cn("size-2 rounded-full", dot)} />
-            {p.availabilityText}
-          </motion.div>
-
-          <h1 className="font-display text-[2.7rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-6xl md:text-7xl xl:text-[5.6rem]" aria-label={p.heading}>
-            {words.map((w, i) => (
-              <span key={i} className="inline-block overflow-hidden pb-[0.1em] align-top" aria-hidden>
-                <motion.span
-                  className={cn("inline-block", i >= words.length - 2 && "silver")}
-                  initial={{ y: "110%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 1, delay: 0.25 + i * 0.07, ease }}
-                >
-                  {w}
-                  {i < words.length - 1 ? " " : ""}
-                </motion.span>
-              </span>
-            ))}
+    <section id="home" className="portfolio-hero relative isolate overflow-hidden border-b border-border">
+      <div aria-hidden className="bg-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_90%_0%,black,transparent_66%)]" />
+      <div className="container-x grid items-center gap-12 pb-12 pt-28 sm:pt-32 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:pb-16 lg:pt-36 xl:gap-20">
+        <div className="hero-enter min-w-0">
+          {p.availabilityText && (
+            <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-fg">
+              <span aria-hidden className={cn("size-2 shrink-0 rounded-full", availabilityColors[p.availability])} />
+              {p.availabilityText}
+            </p>
+          )}
+          <h1 className="portfolio-headline max-w-[11em] font-display font-bold">
+            {opening}{ending && <> <span className="portfolio-ink">{ending}</span></>}
           </h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.75, ease }}
-            className="mt-7 max-w-xl text-base leading-relaxed text-muted md:text-lg"
-          >
-            {p.subheading}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.9, ease }}
-            className="mt-10 flex flex-wrap items-center gap-3"
-          >
-            <Magnetic>
-              <Link href="/#projects" className="group inline-flex h-12 items-center gap-2 rounded-full bg-fg px-6 text-sm font-medium text-bg transition hover:opacity-90">
-                View My Work
-                <ArrowDown className="size-4 transition-transform group-hover:translate-y-0.5" />
+          <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-muted sm:text-lg">{p.subheading}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Magnetic strength={0.2}>
+              <Link href="/#projects" className={cn(buttonVariants({ size: "lg" }), "group gap-1.5 px-4 text-sm sm:gap-2 sm:px-7 sm:text-[0.95rem]")}>
+                View projects
+                <ArrowDown aria-hidden className="transition-transform group-hover:translate-y-0.5" />
               </Link>
             </Magnetic>
-            <Magnetic>
-              <Link href="/hire" className="group inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card/50 px-6 text-sm font-medium backdrop-blur transition hover:border-fg/40">
-                Let&apos;s Work Together
-                <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </Magnetic>
-            <a
-              href={p.resumeUrl}
-              download={p.resumeName}
-              className="inline-flex h-12 items-center gap-2 rounded-full px-4 text-sm text-muted underline-offset-4 transition hover:text-fg hover:underline"
-            >
-              <Download className="size-4" /> Download Resume
-            </a>
-          </motion.div>
+            <Link href="/hire" className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "group gap-1.5 px-4 text-sm sm:gap-2 sm:px-7 sm:text-[0.95rem]")}>
+              Request a quote
+              <ArrowUpRight aria-hidden className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+          <p className="mt-6 max-w-[61ch] border-l-2 border-accent/35 pl-4 text-sm leading-relaxed text-muted sm:mt-8">{p.intro}</p>
+        </div>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.1 }}
-            className="mt-10 max-w-lg border-l border-border pl-4 text-sm leading-relaxed text-muted"
-          >
-            {p.intro}
-          </motion.p>
-        </motion.div>
-
-        {/* Portrait */}
-        <motion.div
-          className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none"
-          initial={{ opacity: 0, scale: 0.94, filter: "blur(10px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          transition={{ duration: 1.2, delay: 0.35, ease }}
-        >
-          <motion.div style={{ y: yImg }} className="relative">
-            <div className="noise relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-border bg-card">
+        <figure className="hero-enter portrait-stage relative mx-auto w-full max-w-[30rem] isolate rounded-[2rem] p-4 sm:p-6 lg:max-w-none">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+            <div className="portrait-orbit absolute -left-[30%] top-[3%] h-[54%] w-[165%]" />
+            <div className="portrait-orbit absolute -left-[36%] top-[11%] h-[60%] w-[175%]" />
+          </div>
+          <div className="relative grid aspect-[1.13] place-items-center overflow-hidden rounded-[1.35rem] bg-accent-soft ring-1 ring-white/70">
+            {p.photo ? (
               <Image
                 src={p.photo}
-                alt={`${p.name} — ${p.title}`}
+                alt={p.name}
                 fill
                 priority
-                sizes="(min-width: 1024px) 40vw, 90vw"
-                className="object-cover object-[45%_38%] grayscale contrast-[1.05]"
+                sizes="(min-width: 1280px) 450px, (min-width: 1024px) 36vw, (min-width: 640px) 430px, 84vw"
+                className="hero-portrait object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6">
-                <p className="font-display text-2xl font-semibold text-white">{p.name}</p>
-                <p className="mt-1 text-sm text-white/70">{p.title}</p>
-                <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-white/60">
-                  <MapPin className="size-3.5" /> {p.location}
-                </p>
+            ) : (
+              <div aria-hidden className="bg-grid grid h-full w-full place-items-center text-accent">
+                <Braces className="size-1/2 -rotate-12" strokeWidth={1.1} />
               </div>
-            </div>
-            <motion.div
-              className="glass absolute -left-4 top-10 hidden rounded-2xl border border-border px-4 py-3 text-xs shadow-2xl sm:block md:-left-10"
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted">Stack</p>
-              <p className="mt-1 font-medium">Java · Spring Boot · React · GenAI</p>
-            </motion.div>
-            <motion.div
-              className="glass absolute -right-3 bottom-28 hidden rounded-2xl border border-border px-4 py-3 text-xs shadow-2xl sm:block md:-right-8"
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            >
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted">Currently</p>
-              <p className="mt-1.5 flex items-center gap-2 font-medium">
-                Software Engineer @
-                <Image src="/brand/companies/capgemini.png" alt="Capgemini" width={80} height={18} className="h-[16px] w-auto" />
+            )}
+          </div>
+          <Asterisk aria-hidden className="portrait-spark absolute right-1 top-1 size-10 rounded-full bg-site-lime p-1.5 text-[#261842] shadow-md sm:right-2 sm:top-2 sm:size-14" strokeWidth={1.8} />
+          <figcaption className="mt-4 rounded-[1.25rem] bg-card p-4 sm:p-5">
+            <p className="font-display text-2xl font-bold leading-tight sm:text-3xl">{p.name}</p>
+            <p className="mt-1 text-sm leading-snug text-muted">{p.title}</p>
+            {p.location && (
+              <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-site-teal">
+                <MapPin aria-hidden className="size-4 shrink-0" /> {p.location}
               </p>
-            </motion.div>
-          </motion.div>
-        </motion.div>
+            )}
+          </figcaption>
+        </figure>
       </div>
-
-      {/* Tech marquee */}
-      <div aria-hidden className="mask-fade-x absolute inset-x-0 bottom-0 overflow-hidden border-t border-border py-4">
-        <div className="flex w-max animate-marquee gap-12 whitespace-nowrap font-mono text-xs uppercase tracking-[0.25em] text-muted/70">
-          {[...p.tech, ...p.tech].map((t, i) => (
-            <span key={i} className="flex items-center gap-12">
-              {t} <span className="opacity-40">✦</span>
-            </span>
-          ))}
+      <div className="container-x pb-7 lg:pb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+          {p.tech.length > 0 && (
+            <ul aria-label="Technologies" className="flex flex-wrap gap-2">
+              {p.tech.slice(0, 8).map((tech) => (
+                <li key={tech} className="rounded-full border border-border bg-card px-3 py-1.5 font-mono text-xs text-muted">{tech}</li>
+              ))}
+            </ul>
+          )}
+          {p.resumeUrl && (
+            <a href={p.resumeUrl} download={p.resumeName} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium text-accent underline-offset-4 hover:underline">
+              <Download aria-hidden className="size-4" /> Download résumé
+            </a>
+          )}
         </div>
       </div>
     </section>

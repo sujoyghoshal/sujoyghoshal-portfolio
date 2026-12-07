@@ -9,7 +9,7 @@ export function verifyEmail(to: string, token: string) {
     subject: "Verify your email",
     html: layout("Confirm your email address", "Click the button below to verify your email. The link expires in 24 hours.", { label: "Verify email", href }),
     text: `Verify your email: ${href}`,
-  });
+  }, { confidential: true });
 }
 
 export function resetPasswordEmail(to: string, token: string) {
@@ -19,7 +19,16 @@ export function resetPasswordEmail(to: string, token: string) {
     subject: "Reset your password",
     html: layout("Reset your password", "We received a request to reset your password. This link expires in 1 hour. If you didn't ask for this, you can ignore this email.", { label: "Reset password", href }),
     text: `Reset your password: ${href}`,
-  });
+  }, { confidential: true });
+}
+
+export function loginCodeEmail(to: string, code: string) {
+  return sendMailSafe({
+    to,
+    subject: "Your sign-in code",
+    html: layout("Your sign-in code", `<strong>${esc(code)}</strong><br/>This code expires in 5 minutes. If you did not request it, ignore this email.`),
+    text: `Your sign-in code is ${code}. It expires in 5 minutes. If you did not request it, ignore this email.`,
+  }, { confidential: true });
 }
 
 export function inquiryConfirmationEmail(to: string, name: string, reference: string, title: string) {

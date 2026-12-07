@@ -9,6 +9,15 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
 ));
 Input.displayName = "Input";
 
+export function IndianMobileInput({ name, defaultValue }: { name: string; defaultValue?: string }) {
+  return (
+    <div className="relative">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted">+91</span>
+      <Input id={name} name={name} type="tel" inputMode="tel" autoComplete="tel-national" defaultValue={defaultValue?.replace(/^\+91\s*/, "")} maxLength={24} placeholder="10-digit mobile number" className="pl-12" />
+    </div>
+  );
+}
+
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...p }, ref) => (
   <textarea ref={ref} className={cn(field, "min-h-28 py-3 leading-relaxed", className)} {...p} />
 ));

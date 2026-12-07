@@ -28,14 +28,15 @@ export function SmoothScroll() {
     raf = requestAnimationFrame(loop);
     // Smooth anchor navigation (#section links) with header offset.
     const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(e.target instanceof Element)) return;
       const a = (e.target as HTMLElement).closest("a[href*='#']") as HTMLAnchorElement | null;
       if (!a) return;
       const url = new URL(a.href);
-      if (url.pathname !== window.location.pathname || !url.hash) return;
-      const el = document.querySelector(url.hash);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || !url.hash) return;
+      const el = document.getElementById(url.hash.slice(1));
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el as HTMLElement, { offset: -72 });
+      lenis.scrollTo(el, { offset: -96 });
       history.replaceState(null, "", url.hash);
     };
     document.addEventListener("click", onClick);

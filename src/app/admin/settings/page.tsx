@@ -1,5 +1,5 @@
 import { getSettings } from "@/lib/settings";
-import { integrations, env } from "@/lib/env";
+import { integrations, env, firebasePhoneConfig } from "@/lib/env";
 import { PageHeader } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
 import { SettingsForm } from "@/components/dashboard/settings-form";
@@ -71,6 +71,9 @@ export default async function AdminSettings() {
             <h2 className="font-medium">Integrations</h2>
             <ul className="mt-2 divide-y divide-border">
               <Status ok={integrations.google} label="Google sign-in" hint="AUTH_GOOGLE_ID / SECRET" />
+              <Status ok={integrations.github} label="GitHub sign-in" hint="AUTH_GITHUB_ID / SECRET" />
+              <Status ok={integrations.linkedin} label="LinkedIn sign-in" hint="AUTH_LINKEDIN_ID / SECRET" />
+              <Status ok={Boolean(firebasePhoneConfig)} label="Mobile OTP (Firebase)" hint="FIREBASE_API_KEY / FIREBASE_PROJECT_ID" />
               <Status ok={integrations.resend || integrations.smtp} label={`Email (${integrations.resend ? "Resend" : integrations.smtp ? "SMTP" : "—"})`} hint="RESEND_API_KEY or SMTP_*" />
               <Status ok={integrations.cloudinary} label="Cloudinary storage" hint="CLOUDINARY_*" />
               <Status ok={integrations.razorpay} label="Razorpay" hint="RAZORPAY_KEY_ID / SECRET" />

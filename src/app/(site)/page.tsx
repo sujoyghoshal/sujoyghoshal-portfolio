@@ -14,6 +14,7 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { getSettings } from "@/lib/settings";
 import { getCategories, getProjects, getResumeData, getServices, getSkills, getSocialLinks, getTeam, getTestimonials } from "@/lib/content";
 import { env } from "@/lib/env";
+import { profilePhotoSource, resumeDownloadSource } from "@/lib/public-media";
 
 export const revalidate = 3600;
 
@@ -30,7 +31,9 @@ export default async function HomePage() {
     getSocialLinks(),
   ]);
 
-  const marquee = Array.from(new Set(skills.filter((k) => ["LANGUAGES", "BACKEND", "FRONTEND", "AI", "DATABASE"].includes(k.category)).map((k) => k.name))).slice(0, 22);
+  const technologies = Array.from(new Set(skills.filter((k) => ["LANGUAGES", "BACKEND", "FRONTEND", "AI", "DATABASE"].includes(k.category)).map((k) => k.name)));
+  const profilePhoto = profilePhotoSource(s.branding.profilePhoto);
+  const resumeDownload = resumeDownloadSource(s.resume.url);
 
   // Chart data — live counts from the database.
   const usage = new Map<string, string[]>();
@@ -56,7 +59,7 @@ export default async function HomePage() {
         "@id": `${env.siteUrl}/#person`,
         name: s.hero.name,
         jobTitle: "Java Full Stack Developer",
-        image: `${env.siteUrl}${s.branding.profilePhoto}`,
+        image: profilePhoto ? new URL(profilePhoto, env.siteUrl).href : undefined,
         url: env.siteUrl,
         email: `mailto:${s.contact.email}`,
         address: { "@type": "PostalAddress", addressLocality: "Gurugram", addressRegion: "Haryana", addressCountry: "IN" },
@@ -87,34 +90,35 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero
         {...s.hero}
-        photo={s.branding.profilePhoto}
-        resumeUrl={s.resume.url}
+        photo={profilePhoto}
+        resumeUrl={resumeDownload}
         resumeName={s.resume.fileName}
         availability={s.general.availability}
         availabilityText={s.general.availabilityText}
-        tech={marquee}
+        tech={technologies}
       />
       <Stats items={s.stats.items} note={s.stats.note} />
-      <About {...s.about} resumeUrl={s.resume.url} resumeName={s.resume.fileName} {...resume} />
+
+      <section id="projects" className="work-section section">
+        <div className="container-x">
+          <SectionHeading eyebrow="Selected work" title="Projects that solve real problems.">
+            <Link href="/projects" className="group inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium text-accent hover:bg-accent-soft">
+              All projects <ArrowUpRight aria-hidden className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </SectionHeading>
+          <ProjectGrid projects={projects} categories={categories.filter((c) => projects.some((p) => p.categoryId === c.id))} showcase />
+        </div>
+      </section>
+
+      <Services services={services} />
+
+      <About {...s.about} resumeUrl={resumeDownload} resumeName={s.resume.fileName} {...resume} />
 
       <section id="skills" className="section pt-0">
         <div className="container-x">
           <SectionHeading eyebrow="Technical skills" title="The stack I ship with." description="Taken straight from my resume and real project work." />
           <StackCharts techUsage={techUsage} skillsByArea={skillsByArea} />
           <SkillsGrid skills={skills} />
-        </div>
-      </section>
-
-      <Services services={services} />
-
-      <section id="projects" className="section">
-        <div className="container-x">
-          <SectionHeading eyebrow="Selected work" title="Projects that solve real problems.">
-            <Link href="/projects" className="group inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
-              All projects <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
-          </SectionHeading>
-          <ProjectGrid projects={projects} categories={categories.filter((c) => projects.some((p) => p.categoryId === c.id))} />
         </div>
       </section>
 

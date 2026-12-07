@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: sujoyghoshal
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio-local
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d sujoyghoshal"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://portfolio:portfolio-local@db:5432/sujoyghoshal
+      DIRECT_URL: postgresql://portfolio:portfolio-local@db:5432/sujoyghoshal
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      AUTH_TRUST_HOST: "true"
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      NEXT_PUBLIC_SITE_URL: http://localhost:3001
+      EMAIL_LOG_ONLY: "true"
+    command:
+      - sh
+      - -ec
+      - |
+        npm run db:deploy
+        npm run db:seed
+        npm run build
+        exec ./node_modules/.bin/next start --hostname 0.0.0.0
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - public-uploads:/app/public/uploads
+      - private-uploads:/app/storage/private
+
+volumes:
+  postgres-data:
+  public-uploads:
+  private-uploads:

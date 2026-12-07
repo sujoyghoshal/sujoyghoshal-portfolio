@@ -31,15 +31,32 @@ export const password = z
   .string()
   .min(8, "At least 8 characters")
   .max(128)
+  .refine((value) => new TextEncoder().encode(value).length <= 72, "Use at most 72 bytes")
   .regex(/[A-Za-z]/, "Include a letter")
   .regex(/[0-9]/, "Include a number");
 
 export const loginSchema = z.object({ email, password: z.string().min(1).max(128) });
+export const otpLoginSchema = z.object({ email, code: z.string().regex(/^\d{6}$/) });
+
+const signInPhone = z.string().trim().max(32)
+  .transform((value) => value.replace(/[\s().-]/g, "").replace(/^00/, "+"))
+  // Common Indian ways of writing a mobile: 98765…, 098765…, 9198765…
+  .transform((value) => value.replace(/^(?:0|91)?([6-9]\d{9})$/, "+91$1"))
+  .refine((value) => /^\+[1-9]\d{7,14}$/.test(value), "Enter a mobile number with its country code.");
+export const phoneRequestSchema = z.object({ phone: signInPhone });
+/** A Firebase ID token (JWT) as posted by the phone form. */
+export const firebaseTokenSchema = z.string().min(100).max(4096).regex(/^[\w-]+\.[\w-]+\.[\w-]+$/);
+
+export const indianMobile = z.string().trim().max(24)
+  .transform((value) => value.replace(/[\s()-]/g, "").replace(/^\+91/, ""))
+  .refine((value) => value === "" || /^[6-9]\d{9}$/.test(value), "Enter a valid 10-digit Indian mobile number")
+  .transform((value) => value ? `+91${value}` : null);
 
 export const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Enter your name").max(80),
     email,
+    phone: indianMobile.optional(),
     password,
     confirm: z.string(),
   })
@@ -92,7 +109,8 @@ export const inquiryStatusSchema = z.enum([
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(80),
-  phone: optionalText(20),
+  phone: optionalText(24).optional(),
+  mobile: indianMobile.optional(),
   company: optionalText(120),
   country: optionalText(60),
   address: optionalText(300),

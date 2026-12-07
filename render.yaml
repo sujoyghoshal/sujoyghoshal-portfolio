@@ -23,3 +23,19 @@ services:
         sync: false
       - key: ADMIN_EMAILS
         sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_APP_ID
+        sync: false
+      - key: AUTH_GITHUB_ID
+        sync: false
+      - key: AUTH_GITHUB_SECRET
+        sync: false
+      - key: AUTH_LINKEDIN_ID
+        sync: false
+      - key: AUTH_LINKEDIN_SECRET
+        sync: false

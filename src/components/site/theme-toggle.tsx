@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const toggle = () => {
     const next = !dark;
@@ -20,7 +20,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      className={cn("inline-flex size-9 items-center justify-center rounded-full border border-border text-muted transition hover:text-fg", className)}
+      className={cn("inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted transition hover:bg-accent-soft hover:text-accent", className)}
     >
       {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
@@ -28,4 +28,4 @@ export function ThemeToggle({ className }: { className?: string }) {
 }
 
 /** Inline, render-blocking script so the right theme is applied before first paint (no flash). */
-export const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':true;var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light'}catch(_){document.documentElement.classList.add('dark')}})()`;
+export const themeScript = `(function(){try{var d=localStorage.getItem('theme')==='dark';var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light'}catch(_){}})()`;

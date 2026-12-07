@@ -11,7 +11,7 @@ export async function currentUser() {
   if (!session?.user?.id) return null;
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, email: true, image: true, role: true, disabled: true, emailVerified: true, tokenVersion: true },
+    select: { id: true, name: true, email: true, image: true, role: true, disabled: true, emailVerified: true, tokenVersion: true, createdAt: true },
   });
   if (!user || user.disabled || user.tokenVersion !== (session.user.tv ?? 0)) return null;
   return user;

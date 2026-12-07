@@ -87,9 +87,9 @@ export function Testimonials({ items }: { items: T[] }) {
               <blockquote className="mt-6 max-w-4xl font-display text-2xl leading-snug tracking-tight md:text-3xl">“{t.feedback}”</blockquote>
               <figcaption className="mt-8 flex items-center gap-4">
                 {t.clientPhoto ? (
-                  <Image src={t.clientPhoto} alt={t.clientName} width={48} height={48} className="size-12 rounded-full object-cover grayscale" />
+                  <Image src={t.clientPhoto} alt={t.clientName} width={48} height={48} className="size-12 rounded-full object-cover" />
                 ) : (
-                  <span className="flex size-12 items-center justify-center rounded-full bg-fg font-display font-semibold text-bg">{t.clientName[0]}</span>
+                  <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft font-display font-semibold text-accent">{t.clientName[0]}</span>
                 )}
                 <div>
                   <p className="font-medium">{t.clientName}</p>

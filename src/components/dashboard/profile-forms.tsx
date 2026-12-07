@@ -1,7 +1,7 @@
 "use client";
 import { ActionForm } from "./action-form";
 import { changePassword, updateProfile } from "@/app/actions/client";
-import { Field, Input, Textarea } from "@/components/ui/input";
+import { Field, IndianMobileInput, Input, Textarea } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export function ProfileForms({
@@ -15,6 +15,7 @@ export function ProfileForms({
   hasPassword: boolean;
   providers: string[];
 }) {
+  const indianMobile = !profile.phone || profile.phone.startsWith("+91");
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <section className="card p-6 lg:col-span-2">
@@ -28,8 +29,8 @@ export function ProfileForms({
               <Field label="Email" name="email" hint="Contact us to change your email.">
                 <Input id="email" value={user.email} disabled readOnly />
               </Field>
-              <Field label="Phone" name="phone" error={e.phone}>
-                <Input id="phone" name="phone" defaultValue={profile.phone} />
+              <Field label="Mobile number" name={indianMobile ? "mobile" : "phone"} error={indianMobile ? e.mobile : e.phone}>
+                {indianMobile ? <IndianMobileInput name="mobile" defaultValue={profile.phone} /> : <Input id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={profile.phone} />}
               </Field>
               <Field label="Company" name="company" error={e.company}>
                 <Input id="company" name="company" defaultValue={profile.company} />

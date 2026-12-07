@@ -1,0 +1,12 @@
+.git
+.next
+.local-db
+.vercel
+.env
+.env.*
+node_modules
+public/uploads
+storage/private
+*.tsbuildinfo
+npm-debug.log*
+

@@ -32,7 +32,7 @@ export function Reveal({
   const M = motion[as];
   return (
     <M
-      className={className}
+      className={cn("scroll-reveal", className)}
       initial={{ opacity: 0, y, filter: "blur(6px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-60px" }}
@@ -58,7 +58,7 @@ export function Stagger({ children, className }: { children: React.ReactNode; cl
 }
 export function StaggerItem({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <motion.div className={className} variants={staggerChild}>
+    <motion.div className={cn("scroll-reveal", className)} variants={staggerChild}>
       {children}
     </motion.div>
   );
@@ -80,7 +80,7 @@ export function TextReveal({ text, className, delay = 0, as = "h2" }: { text: st
       {words.map((w, i) => (
         <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-top" aria-hidden>
           <motion.span
-            className="inline-block"
+            className="scroll-reveal inline-block"
             variants={{ hidden: { y: "105%", opacity: 0 }, show: { y: 0, opacity: 1, transition: { duration: 0.9, ease } } }}
           >
             {w}
@@ -161,7 +161,7 @@ export function Parallax({ children, offset = 60, className }: { children: React
   );
 }
 
-/** Card with a pointer-following spotlight and subtle 3D tilt. */
+/** Card with a hover tint and optional 3D tilt. */
 export function SpotlightCard({ children, className, tilt = true }: { children: React.ReactNode; className?: string; tilt?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -173,26 +173,22 @@ export function SpotlightCard({ children, className, tilt = true }: { children: 
     <motion.div
       ref={ref}
       className={cn("group relative overflow-hidden", className)}
-      style={tilt && !reduce ? { rotateX: srx, rotateY: sry, transformPerspective: 1000 } : undefined}
+      style={tilt ? { rotateX: srx, rotateY: sry, transformPerspective: 1000 } : undefined}
       onPointerMove={(e) => {
         const el = ref.current;
-        if (!el || e.pointerType !== "mouse") return;
+        if (!el || !tilt || reduce || e.pointerType !== "mouse") return;
         const r = el.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width;
         const py = (e.clientY - r.top) / r.height;
-        el.style.setProperty("--mx", `${px * 100}%`);
-        el.style.setProperty("--my", `${py * 100}%`);
-        if (tilt && !reduce) {
-          rx.set((0.5 - py) * 6);
-          ry.set((px - 0.5) * 6);
-        }
+        rx.set((0.5 - py) * 6);
+        ry.set((px - 0.5) * 6);
       }}
       onPointerLeave={() => {
         rx.set(0);
         ry.set(0);
       }}
     >
-      <div aria-hidden className="spotlight pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-br from-accent/8 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       {children}
     </motion.div>
   );

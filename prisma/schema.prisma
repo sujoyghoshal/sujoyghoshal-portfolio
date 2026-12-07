@@ -109,6 +109,7 @@ model User {
   name           String?
   email          String    @unique
   emailVerified  DateTime?
+  verifiedPhone  String?   @unique
   image          String?
   passwordHash   String?
   role           Role      @default(CLIENT)
@@ -188,6 +189,19 @@ model AuthToken {
 
   @@index([userId, type])
   @@map("auth_tokens")
+}
+
+model EmailLoginCode {
+  email     String    @id
+  id        String    @unique
+  digest    String
+  sentAt    DateTime
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+
+  @@index([expiresAt])
+  @@map("email_login_codes")
 }
 
 model Profile {

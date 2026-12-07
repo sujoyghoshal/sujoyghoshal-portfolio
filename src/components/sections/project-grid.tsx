@@ -1,32 +1,36 @@
 "use client";
-import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useId, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ProjectCard, type ProjectCardData } from "./project-card";
 
-export function ProjectGrid({ projects, categories }: { projects: ProjectCardData[]; categories: { name: string; slug: string }[] }) {
+export function ProjectGrid({ projects, categories, showcase = false }: {
+  projects: ProjectCardData[]; categories: { name: string; slug: string }[]; showcase?: boolean;
+}) {
   const [filter, setFilter] = useState("all");
   const shown = useMemo(() => (filter === "all" ? projects : projects.filter((p) => p.category.slug === filter)), [filter, projects]);
   const tabs = [{ name: "All", slug: "all" }, ...categories];
+  const pill = useId();
+  const reduceMotion = useReducedMotion();
 
   return (
     <>
-      <div role="tablist" aria-label="Filter projects" className="mb-10 flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter projects" className="mb-7 flex flex-wrap gap-2">
         {tabs.map((t) => {
           const count = t.slug === "all" ? projects.length : projects.filter((p) => p.category.slug === t.slug).length;
           const active = filter === t.slug;
           return (
             <button
               key={t.slug}
-              role="tab"
-              aria-selected={active}
+              type="button"
+              aria-pressed={active}
               onClick={() => setFilter(t.slug)}
               className={cn(
-                "relative rounded-full border px-4 py-2 text-sm transition-colors",
-                active ? "border-transparent text-bg" : "border-border text-muted hover:text-fg",
+                "relative min-h-11 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                active ? "border-transparent text-accent-fg" : "border-border bg-card text-muted hover:text-accent",
               )}
             >
-              {active && <motion.span layoutId="filter-pill" className="absolute inset-0 -z-0 rounded-full bg-fg" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+              {active && <motion.span aria-hidden layoutId={pill} className="absolute inset-0 rounded-full bg-accent" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
               <span className="relative z-10">
                 {t.name} <span className="font-mono text-[11px] opacity-60">{count}</span>
               </span>
@@ -34,22 +38,24 @@ export function ProjectGrid({ projects, categories }: { projects: ProjectCardDat
           );
         })}
       </div>
-      <motion.ul layout className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout">
+      <motion.ul layout={!reduceMotion} className={cn("grid gap-5 sm:grid-cols-2", !showcase && "lg:grid-cols-3")}>
+        <AnimatePresence initial={false} mode="popLayout">
           {shown.map((p, i) => (
             <motion.li
               key={p.id}
-              layout
-              initial={{ opacity: 0, y: 30, scale: 0.97 }}
+              className="min-w-0"
+              layout={!reduceMotion}
+              initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.5, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : Math.min(i, 5) * 0.035, ease: [0.22, 1, 0.36, 1] }}
             >
-              <ProjectCard p={p} priority={i < 3} />
+              <ProjectCard p={p} showcase={showcase} priority={!showcase && i === 0} />
             </motion.li>
           ))}
         </AnimatePresence>
       </motion.ul>
+      <p className="sr-only" role="status">{shown.length} {shown.length === 1 ? "project" : "projects"} shown</p>
       {shown.length === 0 && <p className="py-16 text-center text-sm text-muted">No projects in this category yet.</p>}
     </>
   );

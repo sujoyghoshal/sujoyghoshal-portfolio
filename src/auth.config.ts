@@ -26,7 +26,10 @@ export const authConfig = {
     },
     authorized({ auth, request }) {
       const path = request.nextUrl.pathname;
-      if (path.startsWith("/admin")) return auth?.user?.role === "ADMIN";
+      if (path.startsWith("/admin")) {
+        if (!auth?.user) return false;
+        return auth.user.role === "ADMIN" || Response.redirect(new URL("/dashboard", request.nextUrl));
+      }
       if (path.startsWith("/dashboard")) return Boolean(auth?.user);
       return true;
     },

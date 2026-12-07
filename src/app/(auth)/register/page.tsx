@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RegisterForm } from "@/components/forms/auth-forms";
-import { Divider, GoogleButton } from "@/components/forms/google-button";
-import { integrations } from "@/lib/env";
+import { Divider, GitHubButton, GoogleButton, LinkedInButton } from "@/components/forms/google-button";
+import { emailOtpEnabled, integrations } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
 import { Alert } from "@/components/ui/misc";
 
@@ -20,9 +20,13 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <Alert>Registration is currently closed. Existing clients can still sign in.</Alert>
         ) : (
           <>
-            {integrations.google && (
+            {(integrations.google || integrations.github || integrations.linkedin) && (
               <>
-                <GoogleButton callbackUrl="/dashboard" />
+                <div className="space-y-3">
+                  {integrations.google && <GoogleButton callbackUrl="/dashboard" />}
+                  {integrations.github && <GitHubButton callbackUrl="/dashboard" />}
+                  {integrations.linkedin && <LinkedInButton callbackUrl="/dashboard" />}
+                </div>
                 <Divider />
               </>
             )}
@@ -36,6 +40,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           Sign in
         </Link>
       </p>
+      {emailOtpEnabled && <Link href="/login?method=code" className="mt-3 text-center text-sm text-muted underline-offset-4 hover:text-fg hover:underline">Sign in with an email code</Link>}
     </>
   );
 }

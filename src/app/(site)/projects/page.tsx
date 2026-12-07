@@ -13,7 +13,7 @@ export const revalidate = 3600;
 export default async function ProjectsPage() {
   const [projects, categories] = await Promise.all([getProjects(), getCategories()]);
   return (
-    <section className="section pt-36">
+    <section className="section portfolio-hero pt-32 lg:pt-36">
       <div className="container-x">
         <SectionHeading eyebrow="Portfolio" title="Every project, in detail." description="Filter by type, open a project to see the stack, the problem and how it was solved." />
         <ProjectGrid projects={projects} categories={categories} />

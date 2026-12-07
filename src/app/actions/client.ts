@@ -15,7 +15,8 @@ export async function updateProfile(_: ActionState, fd: FormData): Promise<Actio
   const user = await requireUser();
   const parsed = profileSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
-  const { name, ...profile } = parsed.data;
+  const { name, mobile, phone, ...billing } = parsed.data;
+  const profile = { ...billing, phone: mobile === undefined ? phone : mobile };
   await db.user.update({
     where: { id: user.id },
     data: { name, profile: { upsert: { create: profile, update: profile } } },

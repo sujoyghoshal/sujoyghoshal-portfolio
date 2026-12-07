@@ -1,20 +1,21 @@
 import "server-only";
 import { Resend } from "resend";
 import nodemailer from "nodemailer";
-import { env, integrations } from "./env";
+import type { Transporter } from "nodemailer";
+import { env, integrations, preferSmtp } from "./env";
 
 type Mail = { to: string; subject: string; html: string; text?: string; replyTo?: string };
 
 const FROM = process.env.EMAIL_FROM || "Sujoy Ghoshal <onboarding@resend.dev>";
 
-let smtp: nodemailer.Transporter | null = null;
+let smtp: Transporter | null = null;
 
 /**
  * Sends an email via Resend, else SMTP. In development with neither configured it logs the
  * message (so verification links still work locally). In production it throws, so failures are visible.
  */
-export async function sendMail(mail: Mail) {
-  if (integrations.resend) {
+export async function sendMail(mail: Mail, { confidential = false } = {}) {
+  if (integrations.resend && !preferSmtp) {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const { error } = await resend.emails.send({ from: FROM, ...mail });
     if (error) throw new Error(`Resend: ${error.message}`);
@@ -25,23 +26,27 @@ export async function sendMail(mail: Mail) {
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT || 587),
       secure: Number(process.env.SMTP_PORT) === 465,
+      requireTLS: (env.isProd || process.env.SMTP_HOST === "smtp.resend.com") && Number(process.env.SMTP_PORT) !== 465,
       auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } : undefined,
+      disableFileAccess: true,
+      disableUrlAccess: true,
     });
     await smtp.sendMail({ from: FROM, ...mail });
     return;
   }
   // EMAIL_LOG_ONLY=true lets staging / local production builds run without an email provider.
-  if (env.isProd && process.env.EMAIL_LOG_ONLY !== "true") throw new Error("No email provider configured (set RESEND_API_KEY or SMTP_HOST).");
+  if (confidential || (env.isProd && process.env.EMAIL_LOG_ONLY !== "true")) throw new Error("No email provider configured.");
   console.info(`\n[email:dev] To: ${mail.to}\nSubject: ${mail.subject}\n${mail.text ?? mail.html.replace(/<[^>]+>/g, " ")}\n`);
 }
 
 /** Never let a mail failure break the user-facing action; log it instead. */
-export async function sendMailSafe(mail: Mail) {
+export async function sendMailSafe(mail: Mail, options?: { confidential: boolean }) {
   try {
-    await sendMail(mail);
+    await sendMail(mail, options);
     return true;
   } catch (e) {
-    console.error("[email] send failed:", (e as Error).message);
+    if (options?.confidential) console.error("[email] Authentication email delivery failed.");
+    else console.error("[email] send failed:", (e as Error).message);
     return false;
   }
 }

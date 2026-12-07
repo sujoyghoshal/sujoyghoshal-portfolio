@@ -68,7 +68,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
           <Reveal delay={0.2} className="flex flex-col gap-3 lg:col-span-4 lg:items-end lg:justify-end">
             {p.liveUrl && (
-              <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-fg px-6 text-sm font-medium text-bg">
+              <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-6 text-sm font-medium text-accent-fg">
                 Live demo <ExternalLink className="size-4" />
               </a>
             )}
@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         {p.coverImage && (
           <Reveal className="mt-14">
             <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-border">
-              <Image src={p.coverImage} alt={`${p.title} screenshot`} fill priority sizes="100vw" className="object-cover grayscale" />
+              <Image src={p.coverImage} alt={`${p.title} project cover`} fill priority sizes="100vw" className="object-cover" />
             </div>
           </Reveal>
         )}
@@ -140,7 +140,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {p.images.map((src, i) => (
               <Reveal key={src} delay={(i % 2) * 0.1}>
                 <div className="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-border">
-                  <Image src={src} alt={`${p.title} screenshot ${i + 1}`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover grayscale transition duration-700 group-hover:scale-105" />
+                  <Image src={src} alt={`${p.title} screenshot ${i + 1}`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
                 </div>
               </Reveal>
             ))}
@@ -149,7 +149,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       </div>
 
       {next && next.id !== p.id && (
-        <Link href={`/projects/${next.slug}`} className="group mt-24 block border-t border-border py-16 md:py-24" data-cursor="Next">
+        <Link href={`/projects/${next.slug}`} className="group mt-24 block border-t border-border py-16 md:py-24">
           <div className="container-x flex items-end justify-between gap-6">
             <div>
               <p className="eyebrow mb-4">Next project</p>

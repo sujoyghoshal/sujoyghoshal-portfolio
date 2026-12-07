@@ -9,9 +9,12 @@ import { LogoMark } from "@/components/brand/logo";
 import { formatDate } from "@/lib/utils";
 import { integrations } from "@/lib/env";
 import { Alert } from "@/components/ui/misc";
+import { profilePhotoSource, resumeDownloadSource } from "@/lib/public-media";
 
 export default async function AdminMedia() {
   const { resume, branding } = await getSettings();
+  const photo = profilePhotoSource(branding.profilePhoto);
+  const download = resumeDownloadSource(resume.url);
   return (
     <>
       <PageHeader title="Resume, photo & logo" description="Upload replacements — the website updates immediately." />
@@ -24,11 +27,12 @@ export default async function AdminMedia() {
         <section className="card p-6">
           <h2 className="font-medium">Resume (PDF)</h2>
           <p className="mt-1 text-xs text-muted">
-            Current:{" "}
-            <a href={resume.url} target="_blank" className="underline">
-              {resume.fileName}
-            </a>
-            {resume.updatedAt ? ` · updated ${formatDate(resume.updatedAt)}` : ""}
+            {download ? (
+              <>
+                Current: <a href={download} target="_blank" rel="noopener noreferrer" className="underline">{resume.fileName}</a>
+                {resume.updatedAt ? ` · updated ${formatDate(resume.updatedAt)}` : ""}
+              </>
+            ) : "Upload a résumé to display the download link."}
           </p>
           <ActionForm action={uploadMedia.bind(null, "resume")} resetOnSuccess className="mt-5">
             <Field label="New resume" name="file" hint="PDF · max 8 MB">
@@ -42,9 +46,9 @@ export default async function AdminMedia() {
         </section>
         <section className="card p-6">
           <h2 className="font-medium">Profile photo</h2>
-          <div className="relative mt-4 aspect-[4/5] w-32 overflow-hidden rounded-xl border border-border">
-            <Image src={branding.profilePhoto} alt="Current profile photo" fill sizes="128px" className="object-cover object-top" />
-          </div>
+          {photo && <div className="relative mt-4 aspect-[4/5] w-32 overflow-hidden rounded-xl border border-border">
+            <Image src={photo} alt="Current profile photo" fill sizes="128px" className="object-cover object-top" />
+          </div>}
           <ActionForm action={uploadMedia.bind(null, "photo")} resetOnSuccess className="mt-5">
             <Field label="New photo" name="file-photo" hint="JPG, PNG or WebP · max 5 MB">
               <Input id="file-photo" name="file" type="file" accept="image/jpeg,image/png,image/webp" required />

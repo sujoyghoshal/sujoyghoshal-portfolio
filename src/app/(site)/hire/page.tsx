@@ -31,7 +31,7 @@ export default async function HirePage({ searchParams }: { searchParams: Promise
   const profile = user ? await db.profile.findUnique({ where: { userId: user.id } }) : null;
 
   return (
-    <section className="section pt-36">
+    <section className="section portfolio-hero pt-32 lg:pt-36">
       <div className="container-x grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionHeading
@@ -47,8 +47,8 @@ export default async function HirePage({ searchParams }: { searchParams: Promise
               { icon: ShieldCheck, t: "Secure payments", d: "Razorpay (India) and Stripe (international). We never see your card." },
             ].map((x) => (
               <li key={x.t} className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border">
-                  <x.icon className="size-4" />
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                  <x.icon aria-hidden className="size-5" />
                 </span>
                 <div>
                   <p className="font-medium">{x.t}</p>

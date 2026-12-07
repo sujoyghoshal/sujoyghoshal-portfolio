@@ -1,6 +1,6 @@
 # Sujoy Ghoshal — Portfolio & Freelance Platform
 
-A full-stack personal portfolio and freelance agency platform: a premium black-and-white public site, plus a real business backend — project inquiries, quotations, milestone payments (Razorpay / Stripe), invoices, a client dashboard and an admin CMS.
+A full-stack personal portfolio and freelance agency platform with a colorful public site, project inquiries, quotations, milestone payments (Razorpay / Stripe), invoices, a client dashboard and an admin CMS.
 
 > **Content policy built in:** all seeded content comes from the resume. There are no fabricated testimonials, team members, metrics or projects. Testimonials submitted publicly stay hidden until an admin approves them, and skill indicators show *evidence* (projects using the skill, used at work) instead of self-rated percentages.
 
@@ -22,7 +22,7 @@ A full-stack personal portfolio and freelance agency platform: a premium black-a
 
 ## Features
 
-**Public site**: loading screen, custom cursor, magnetic buttons, word-reveal headings, scroll-triggered and staggered animations, parallax hero, smooth scrolling, animated counters, a filterable project grid, project detail pages, dark/light theme. Every animation respects `prefers-reduced-motion`.
+**Public site**: an animated hero, color-coded projects and services, scroll reveals, smooth anchor navigation, animated counters, project filters and light/dark themes. Motion respects `prefers-reduced-motion`.
 
 **Inquiry system**: a validated form with file upload (checked by magic bytes, stored privately), a honeypot, rate limiting and a unique inquiry ID (`SG-2612-7F3K9Q`). It confirms to the client by email, notifies the admin, and records a status timeline: New → Reviewed → Discussion → Proposal Sent → Accepted → In Progress → Completed / Rejected.
 
@@ -85,7 +85,13 @@ The seed is safe to re-run: each section is inserted only when its table is empt
 
 **Becoming admin.** Either seed an admin as above, or put your email in `ADMIN_EMAILS` and register or sign in with Google using that email. Role changes take effect immediately, because every session is re-checked against the database.
 
-**Emails in development.** With no Resend/SMTP configured, emails (verification and reset links) are printed to the terminal running `npm run dev`.
+**Emails in development.** Use a local SMTP capture inbox or a verified Resend sender to test authentication. Verification links, reset links, and sign-in codes are excluded from application logs.
+
+### Run locally with Docker
+
+Start Docker Desktop or another Docker Engine with Compose support. Set `AUTH_SECRET` in `.env` if it is missing. Start the app and PostgreSQL with `docker compose up --build`, then open [localhost:3001](http://localhost:3001).
+
+Compose applies migrations and seeds the portfolio before building the app. Its database and uploads are stored in Docker volumes. Non-authentication email can go to the container log. Google sign-in and payment credentials are omitted from this local setup.
 
 ### Scripts
 
@@ -114,6 +120,10 @@ See [`.env.example`](.env.example) for the full list. **Never commit `.env`.** S
 | `ADMIN_EMAILS` | ✅ | Comma-separated emails that get the ADMIN role |
 | `IP_HASH_SALT` | ✅ | Random string; IPs are only stored as salted hashes |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | optional | Enables "Continue with Google" |
+| `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | optional | Enables "Continue with GitHub" (OAuth App, callback `<site>/api/auth/callback/github`). Only a verified primary GitHub email is accepted |
+| `AUTH_LINKEDIN_ID` / `AUTH_LINKEDIN_SECRET` | optional | Enables "Continue with LinkedIn" (app with the *Sign In with LinkedIn using OpenID Connect* product, redirect `<site>/api/auth/callback/linkedin`) |
+| `AUTH_OTP_SECRET` | for email OTP | Separate random secret, at least 32 characters, plus a verified email sender and mail transport |
+| `FIREBASE_API_KEY` / `FIREBASE_PROJECT_ID` / `FIREBASE_AUTH_DOMAIN` / `FIREBASE_APP_ID` | for mobile OTP | Firebase web-app config (public values). Real SMS needs the Blaze plan |
 | `RESEND_API_KEY` **or** `SMTP_*` | prod ✅ | Email delivery |
 | `EMAIL_FROM` | prod ✅ | e.g. `Sujoy Ghoshal <hello@yourdomain.com>` (must be a verified domain) |
 | `CLOUDINARY_*` | prod ✅ | Required on Vercel (read-only filesystem) |
@@ -121,6 +131,42 @@ See [`.env.example`](.env.example) for the full list. **Never commit `.env`.** S
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | for USD payments | |
 
 Pay buttons only appear when a provider is configured **and** enabled in *Admin → Settings*. Otherwise the client sees an honest "payment details will be emailed" note, never a fake checkout.
+
+## Authentication setup
+
+Auth.js issues the site session for Google, passwords, email codes and phone codes. All sign-in methods use the same Prisma accounts and server-checked roles. Registration can collect an optional contact number. A user verifies their sign-in number separately from the Profile page.
+
+### Mobile OTP with Firebase Phone Auth
+
+The browser asks Firebase to send the SMS (with an invisible reCAPTCHA) and confirms the code with Firebase. The server then accepts only a fresh, single-use, Google-signed Firebase ID token for that phone number and starts the normal site session. No SMS codes are stored by this app.
+
+1. Create a project at https://console.firebase.google.com and add a **Web app** (Project settings → General → Your apps). Copy `apiKey`, `authDomain`, `projectId` and `appId` into `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID` and `FIREBASE_APP_ID`.
+2. Enable **Authentication → Sign-in method → Phone**.
+3. Under **Authentication → Settings → Authorized domains**, keep `localhost` and add your production domain.
+4. Free testing: in the Phone provider settings add **Phone numbers for testing** (e.g. `+91 98765 43210` with code `123456`). No SMS is sent and no billing is needed.
+5. Real SMS to any number requires the **Blaze (pay as you go)** plan; Firebase bills each SMS. Set a budget alert in Google Cloud Billing.
+6. Restart the app, sign in with Google or email, open **Dashboard → Profile → Mobile sign-in**, and verify your number. Then sign out and choose **Continue with mobile number**.
+
+Indian numbers are accepted as `98765 43210`, `098765 43210` or `919876543210`; other countries need their country code. Firebase error codes (e.g. `auth/billing-not-enabled`) are logged in the browser console. Replacing a verified number signs out the account's existing sessions.
+
+### Resend SMTP and email OTP
+
+1. In Resend, add a sending domain you control, such as `mail.sujoyghoshal.in`. In GoDaddy, add the exact SPF and DKIM records Resend supplies and verify the domain in Resend. Use a sender on that verified domain, such as `Sujoy Ghoshal <login@mail.sujoyghoshal.in>`. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
+2. In **Vercel → Project → Settings → Environment Variables → Production**, set `EMAIL_FROM` to that sender. Set `EMAIL_TRANSPORT=smtp`, `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`, `SMTP_USER=resend` and `SMTP_PASSWORD` to a Resend sending API key. To use the Resend HTTPS transport instead, leave `EMAIL_TRANSPORT` blank and set `RESEND_API_KEY`. [Resend SMTP](https://resend.com/docs/send-with-smtp)
+3. Generate `AUTH_OTP_SECRET` with `openssl rand -base64 32` and save it as a separate Vercel secret. Keep the current `AUTH_SECRET` to preserve existing sessions. Apply committed migrations with `npm run db:deploy` against the production Postgres URLs, then redeploy. Email OTP appears when a sender, mail transport and OTP secret are configured.
+4. Verify registration, password reset and email OTP using an inbox you control. OTP works on an existing account, expires after five minutes, allows five guesses per code, and enforces at least 60 seconds between sends. Additional address, IP and shared delivery limits apply. Resend Free currently includes 3,000 emails per month and 100 per day, shared with other application email. [Resend pricing](https://resend.com/pricing)
+
+The Google OAuth production redirect URI is `https://www.sujoyghoshal.in/api/auth/callback/google`. Add it to the Google Web application client used by Vercel. Set `NEXT_PUBLIC_SITE_URL=https://www.sujoyghoshal.in` in Vercel Production. Keep `http://localhost:3000/api/auth/callback/google` if you also use Google sign-in locally.
+
+### Optional Supabase PostgreSQL
+
+The existing Neon database can host the new migration without moving any live customer records. Supabase is also compatible as a PostgreSQL host. Use Auth.js for authentication on either database so the existing Google account links, roles, password hashes, sessions and application IDs continue to work.
+
+1. For a Supabase move, back up the existing Postgres database and restore it to the target before switching production. In Supabase **Connect**, use a pooled connection for `DATABASE_URL` (`?pgbouncer=true` for transaction pooling), and use a direct connection or Supavisor session pooler for `DIRECT_URL`. Use a trusted Prisma role as described in the Supabase guide. [Prisma on Supabase](https://supabase.com/docs/guides/database/prisma)
+2. Disable the **Data API** and automatic exposure of new tables. After applying migrations, run [`prisma/supabase-rls.sql`](prisma/supabase-rls.sql) in the Supabase SQL editor. It enables RLS on application tables and blocks browser-accessible roles. Prisma must connect as a server-only role with `BYPASSRLS` and the required database grants. The app enforces every user and admin authorization check on the server. No Supabase service-role key is needed by this app. [Supabase Data API security](https://supabase.com/docs/guides/api/securing-your-api)
+3. Verify table access and sign-in on the restored database before switching the Vercel Production connection strings. Supabase Free currently includes a 500 MB database and pauses inactive projects. [Supabase pricing](https://supabase.com/pricing)
+
+Vercel Hobby is for personal, non-commercial projects. Check the terms before operating the existing freelance payment features on a free deployment. [Vercel fair use](https://vercel.com/docs/limits/fair-use-guidelines)
 
 ---
 

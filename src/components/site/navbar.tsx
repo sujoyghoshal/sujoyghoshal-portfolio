@@ -2,20 +2,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "./theme-toggle";
-import { Magnetic } from "@/components/motion/primitives";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/#home", label: "Home", id: "home" },
-  { href: "/#about", label: "About", id: "about" },
+  { href: "/#projects", label: "Work", id: "projects" },
   { href: "/#services", label: "Services", id: "services" },
-  { href: "/#projects", label: "Projects", id: "projects" },
-  { href: "/#team", label: "Team", id: "team" },
-  { href: "/#testimonials", label: "Testimonials", id: "testimonials" },
+  { href: "/#about", label: "About", id: "about" },
   { href: "/#contact", label: "Contact", id: "contact" },
 ];
 
@@ -31,14 +28,13 @@ export function Navbar({ brandName, logoUrl }: { brandName: string; logoUrl?: st
   }, []);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState("home");
+  const menuButton = useRef<HTMLButtonElement>(null);
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
     setScrolled(y > 20);
-    setHidden(y > 400 && y > prev && !open);
+    if (y < 100) setActive("home");
   });
 
   // Scroll-spy for the homepage sections.
@@ -57,23 +53,34 @@ export function Navbar({ brandName, logoUrl }: { brandName: string; logoUrl?: st
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    const wideScreen = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => { if (wideScreen.matches) setOpen(false); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    document.body.style.overflow = "hidden";
+    wideScreen.addEventListener("change", onResize);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      wideScreen.removeEventListener("change", onResize);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   const accountHref = user ? (user.role === "ADMIN" ? "/admin" : "/dashboard") : "/login";
 
   return (
     <>
-      <motion.header
-        className="fixed inset-x-0 top-0 z-50"
-        animate={{ y: hidden ? "-100%" : 0 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <header className="fixed inset-x-0 top-0 z-50">
         <div
           className={cn(
-            "mx-auto mt-3 flex h-14 max-w-7xl items-center justify-between rounded-full px-3 pl-4 transition-all duration-500 md:mt-4 md:px-4",
-            "w-[calc(100%-1.5rem)]",
-            scrolled ? "glass border border-border shadow-[0_8px_40px_-12px_rgba(0,0,0,.5)]" : "border border-transparent",
+            "glass mx-auto mt-3 flex h-16 w-[calc(100%-1.5rem)] max-w-[76rem] items-center justify-between gap-3 rounded-[1.25rem] border border-border px-2.5 pl-4 transition-shadow md:mt-4 md:px-4",
+            scrolled ? "shadow-lg shadow-accent/8" : "shadow-sm shadow-accent/5",
           )}
         >
           <Link href="/" aria-label={`${brandName} — home`} className="shrink-0">
@@ -83,15 +90,16 @@ export function Navbar({ brandName, logoUrl }: { brandName: string; logoUrl?: st
           <nav aria-label="Primary" className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {links.map((l) => {
-                const isActive = pathname === "/" && active === l.id;
+                const isActive = pathname === "/" ? active === l.id : l.id === "projects" && pathname.startsWith("/projects");
                 return (
                   <li key={l.id}>
                     <Link
                       href={l.href}
-                      className={cn("relative rounded-full px-3.5 py-2 text-sm transition-colors", isActive ? "text-fg" : "text-muted hover:text-fg")}
+                      aria-current={isActive ? "location" : undefined}
+                      className={cn("relative isolate inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors", isActive ? "text-accent" : "text-muted hover:text-accent")}
                     >
                       {isActive && (
-                        <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-fg/[.07]" transition={{ type: "spring", stiffness: 380, damping: 30 }} />
+                        <motion.span aria-hidden layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-accent-soft" transition={{ type: "spring", stiffness: 380, damping: 30 }} />
                       )}
                       {l.label}
                     </Link>
@@ -103,21 +111,17 @@ export function Navbar({ brandName, logoUrl }: { brandName: string; logoUrl?: st
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href={accountHref} className="hidden rounded-full px-3 py-2 text-sm text-muted transition hover:text-fg sm:inline-flex">
+            <Link href={accountHref} className="hidden min-h-11 items-center rounded-full px-3 text-sm font-medium text-muted transition hover:text-accent sm:inline-flex">
               {user ? "Dashboard" : "Sign in"}
             </Link>
-            <Magnetic className="hidden sm:inline-block">
-              <Link
-                href="/hire"
-                className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-fg px-4 text-sm font-medium text-bg transition hover:opacity-90"
-              >
-                Hire Me
-                <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </Magnetic>
+            <Link href="/hire" className={cn(buttonVariants(), "group hidden min-h-11 px-4 lg:inline-flex")}>
+              Let&apos;s talk
+              <ArrowUpRight aria-hidden className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
             <button
+              ref={menuButton}
               type="button"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border lg:hidden"
+              className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-accent hover:bg-accent-soft lg:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-menu"
@@ -127,32 +131,31 @@ export function Navbar({ brandName, logoUrl }: { brandName: string; logoUrl?: st
             </button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col bg-bg px-6 pb-10 pt-28 lg:hidden"
-            initial={{ clipPath: "circle(0% at calc(100% - 2.5rem) 2.5rem)" }}
-            animate={{ clipPath: "circle(150% at calc(100% - 2.5rem) 2.5rem)" }}
-            exit={{ clipPath: "circle(0% at calc(100% - 2.5rem) 2.5rem)" }}
-            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+            className="portfolio-hero fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg px-6 pb-8 pt-24 lg:hidden"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.24 }}
           >
             <nav aria-label="Mobile">
               <ul className="flex flex-col gap-1">
                 {[...links, { href: accountHref, label: user ? "Dashboard" : "Sign in", id: "acct" }].map((l, i) => (
-                  <motion.li key={l.id} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
-                    <Link href={l.href} onClick={() => setOpen(false)} className="flex items-baseline gap-4 py-2 font-display text-4xl font-semibold tracking-tight">
-                      <span className="font-mono text-xs text-muted">0{i + 1}</span>
+                  <motion.li key={l.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.035 }}>
+                    <Link href={l.href} onClick={() => setOpen(false)} className="flex items-center border-b border-border py-4 font-display text-3xl font-semibold tracking-tight hover:text-accent">
                       {l.label}
                     </Link>
                   </motion.li>
                 ))}
               </ul>
             </nav>
-            <Link href="/hire" onClick={() => setOpen(false)} className="mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full bg-fg font-medium text-bg">
-              Hire Me <ArrowUpRight className="size-4" />
+            <Link href="/hire" onClick={() => setOpen(false)} className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full")}>
+              Request a quote <ArrowUpRight aria-hidden />
             </Link>
           </motion.div>
         )}

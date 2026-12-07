@@ -9,7 +9,7 @@ type Props = {
   intro: string;
   journey: string;
   currentRole: string;
-  resumeUrl: string;
+  resumeUrl: string | null;
   resumeName: string;
   experience: Experience[];
   education: Education[];
@@ -24,13 +24,15 @@ export function About(p: Props) {
     <section id="about" className="section">
       <div className="container-x">
         <SectionHeading eyebrow="About me" title="Engineer by trade. Builder by nature.">
-          <a
-            href={p.resumeUrl}
-            download={p.resumeName}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 text-sm transition hover:border-fg/40"
-          >
-            <Download className="size-4" /> Download Resume
-          </a>
+          {p.resumeUrl && (
+            <a
+              href={p.resumeUrl}
+              download={p.resumeName}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 text-sm text-accent transition hover:bg-accent-soft"
+            >
+              <Download aria-hidden className="size-4" /> Download résumé
+            </a>
+          )}
         </SectionHeading>
 
         <div className="grid gap-12 lg:grid-cols-12">

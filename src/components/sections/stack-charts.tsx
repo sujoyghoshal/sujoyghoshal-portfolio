@@ -1,6 +1,6 @@
 "use client";
-import { motion, useInView, useReducedMotion } from "framer-motion";
-import { useRef, useState } from "react";
+import { useInView } from "framer-motion";
+import { useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 type Row = { label: string; value: number; detail?: string };
@@ -12,15 +12,14 @@ type Row = { label: string; value: number; detail?: string };
  * All values are live database counts (never invented).
  */
 function BarChart({ title, caption, rows, unit, accent }: { title: string; caption: string; rows: Row[]; unit: [string, string]; accent?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
-  const reduce = useReducedMotion();
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...rows.map((r) => r.value));
   const ticks = Array.from({ length: max + 1 }, (_, i) => i).filter((t) => max <= 6 || t % Math.ceil(max / 5) === 0);
 
   return (
-    <figure ref={ref} className="card relative p-6 md:p-8">
+    <figure ref={ref} data-animate={inView || undefined} className="card relative p-6 md:p-8">
       <figcaption className="mb-6">
         <h3 className="font-display text-lg font-semibold">{title}</h3>
         <p className="mt-1 text-sm text-muted">{caption}</p>
@@ -36,36 +35,33 @@ function BarChart({ title, caption, rows, unit, accent }: { title: string; capti
           ))}
         </div>
 
-        <ul className="relative space-y-[6px]" aria-hidden>
+        <ul className="relative space-y-[6px]">
           {rows.map((r, i) => (
             <li
               key={r.label}
               className="group relative flex h-8 items-center"
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
+              onBlur={() => setHover(null)}
               tabIndex={0}
               aria-label={`${r.label}: ${r.value} ${r.value === 1 ? unit[0] : unit[1]}`}
             >
               <span className={cn("w-[38%] shrink-0 truncate pr-3 text-right text-sm transition-colors sm:w-[32%]", hover === i ? "text-fg" : "text-muted")}>{r.label}</span>
               <span className="relative mr-10 h-full flex-1">
-                <motion.span
+                <span aria-hidden
                   className={cn(
-                    "absolute inset-y-[7px] left-0 rounded-r-[4px] transition-opacity",
-                    accent ? "bg-gradient-to-r from-fg/50 to-fg" : "bg-fg",
+                    "chart-fill absolute inset-y-[7px] left-0 origin-left rounded-r-[4px] transition-opacity",
+                    accent ? "bg-site-teal" : "bg-accent",
                     hover !== null && hover !== i ? "opacity-35" : "opacity-100",
                   )}
-                  initial={{ width: reduce ? `${(r.value / max) * 100}%` : 0 }}
-                  animate={inView ? { width: `${(r.value / max) * 100}%` } : undefined}
-                  transition={{ duration: 1.1, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ width: `${(r.value / max) * 100}%`, "--chart-delay": `${i * 35}ms` } as CSSProperties}
                 />
-                <motion.span
+                <span aria-hidden
                   className="absolute top-1/2 -translate-y-1/2 pl-2 font-mono text-xs text-fg"
-                  initial={{ left: reduce ? `${(r.value / max) * 100}%` : "0%", opacity: reduce ? 1 : 0 }}
-                  animate={inView ? { left: `${(r.value / max) * 100}%`, opacity: 1 } : undefined}
-                  transition={{ duration: 1.1, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ left: `${(r.value / max) * 100}%` }}
                 >
                   {r.value}
-                </motion.span>
+                </span>
                 {hover === i && r.detail && (
                   <span
                     role="tooltip"
@@ -112,10 +108,10 @@ export function StackCharts({ techUsage, skillsByArea }: { techUsage: Row[]; ski
   return (
     <div className="mb-10 grid gap-4 lg:grid-cols-2">
       {techUsage.length > 0 && (
-        <BarChart title="Technologies across my projects" caption="How many portfolio projects use each technology — hover a bar for the projects." rows={techUsage} unit={["project", "projects"]} />
+        <BarChart title="Technologies across my projects" caption="Hover over or focus a technology to see the projects that use it." rows={techUsage} unit={["project", "projects"]} />
       )}
       {skillsByArea.length > 0 && (
-        <BarChart title="Skills by area" caption="Number of skills from my resume in each area — hover for the list." rows={skillsByArea} unit={["skill", "skills"]} accent />
+        <BarChart title="Skills by area" caption="Hover over or focus an area to see the full list of skills." rows={skillsByArea} unit={["skill", "skills"]} accent />
       )}
     </div>
   );
