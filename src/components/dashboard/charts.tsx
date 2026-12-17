@@ -6,8 +6,7 @@ import { animate, motion, useInView } from "framer-motion";
 import { Briefcase, Inbox, IndianRupee, TrendingDown, TrendingUp, Users, Wallet } from "lucide-react";
 import { formatMoney, type CurrencyCode } from "@/lib/utils";
 
-/** Fixed categorical order — colour follows the entity, never its rank. */
-export const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)", "var(--series-6)", "var(--series-7)", "var(--series-8)"];
+import { SERIES } from "./palette";
 
 /* ───────────────────────── Count-up number ───────────────────────── */
 
@@ -146,16 +145,16 @@ export function RevenueAreaChart({ data, currency }: { data: { label: string; va
   const inView = useInView(ref, { once: true });
   const [hover, setHover] = useState<number | null>(null);
 
-  const W = 640;
-  const H = 240;
-  const P = { t: 16, r: 16, b: 28, l: 64 };
+  const W = 340;
+  const H = 210;
+  const P = { t: 14, r: 10, b: 26, l: 46 };
   const max = niceMax(Math.max(1, ...data.map((d) => d.value)));
   const x = (i: number) => P.l + (data.length === 1 ? 0 : (i / (data.length - 1)) * (W - P.l - P.r));
   const y = (v: number) => P.t + (1 - v / max) * (H - P.t - P.b);
   const pts = data.map((d, i) => [x(i), y(d.value)] as const);
   const line = smooth(pts);
   const area = `${line} L ${x(data.length - 1)} ${H - P.b} L ${x(0)} ${H - P.b} Z`;
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
+  const ticks = [0, 0.5, 1].map((f) => f * max);
   const short = (n: number) => compactMoney(n, currency);
 
   return (
@@ -175,13 +174,13 @@ export function RevenueAreaChart({ data, currency }: { data: { label: string; va
         {ticks.map((t) => (
           <g key={t}>
             <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="var(--border)" strokeDasharray={t ? "3 4" : undefined} />
-            <text x={P.l - 10} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-muted font-mono text-[10px]">
+            <text x={P.l - 10} y={y(t)} textAnchor="end" dominantBaseline="middle" className="fill-muted font-mono text-[11px]">
               {short(t)}
             </text>
           </g>
         ))}
         <motion.path d={area} fill={`url(#fill-${id})`} initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ duration: 1, delay: 0.6 }} />
-        <motion.path d={line} fill="none" stroke={`url(#stroke-${id})`} strokeWidth={3} strokeLinecap="round" initial={{ pathLength: 0 }} animate={inView ? { pathLength: 1 } : {}} transition={{ duration: 1.4, ease: "easeInOut" }} />
+        <motion.path d={line} fill="none" stroke={`url(#stroke-${id})`} strokeWidth={2.5} strokeLinecap="round" initial={{ pathLength: 0 }} animate={inView ? { pathLength: 1 } : {}} transition={{ duration: 1.4, ease: "easeInOut" }} />
         {data.map((d, i) => (
           <g key={d.label}>
             <text x={x(i)} y={H - 8} textAnchor="middle" className="fill-muted text-[11px]">
@@ -191,10 +190,10 @@ export function RevenueAreaChart({ data, currency }: { data: { label: string; va
             <motion.circle
               cx={x(i)}
               cy={y(d.value)}
-              r={hover === i ? 7 : 5}
+              r={hover === i ? 6 : 4}
               fill="var(--card)"
               stroke={SERIES[[6, 4, 1, 3, 0, 2][i % 6]]}
-              strokeWidth={3}
+              strokeWidth={2.5}
               initial={{ scale: 0 }}
               animate={inView ? { scale: 1 } : {}}
               transition={{ delay: 0.3 + i * 0.15, type: "spring", stiffness: 260, damping: 16 }}

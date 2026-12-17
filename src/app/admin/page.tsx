@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { StatusBadge } from "@/components/ui/badge";
-import { BarChart, DailyBars, DonutChart, KpiGrid, RevenueAreaChart, SERIES } from "@/components/dashboard/charts";
+import { BarChart, DailyBars, DonutChart, KpiGrid, RevenueAreaChart } from "@/components/dashboard/charts";
+import { SERIES } from "@/components/dashboard/palette";
 import { formatDate, formatMoney, titleCase } from "@/lib/utils";
 
 /** Start of "today" in India (IST, UTC+5:30), as a UTC instant. */
@@ -192,11 +193,11 @@ export default async function AdminOverview() {
             <table className="viz w-full text-sm">
               <thead className="text-left text-xs text-muted">
                 <tr>
-                  <th className="px-6 py-3 font-normal">No</th>
-                  <th className="px-6 py-3 font-normal">Customer</th>
-                  <th className="px-6 py-3 font-normal">Payments</th>
-                  <th className="px-6 py-3 font-normal">Revenue</th>
-                  <th className="px-6 py-3 font-normal">Share</th>
+                  <th className="px-4 py-3 font-normal">No</th>
+                  <th className="px-4 py-3 font-normal">Customer</th>
+                  <th className="px-4 py-3 font-normal">Payments</th>
+                  <th className="px-4 py-3 font-normal">Revenue</th>
+                  <th className="px-4 py-3 font-normal">Share of revenue</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -204,19 +205,19 @@ export default async function AdminOverview() {
                   const share = totalPrimary && primary === "INR" ? Math.round((t.value / totalPrimary) * 100) : 0;
                   return (
                     <tr key={t.id} className="hover:bg-fg/[.02]">
-                      <td className="px-6 py-3 font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</td>
-                      <td className="px-6 py-3">
+                      <td className="px-4 py-3 font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</td>
+                      <td className="px-4 py-3">
                         <Link href={`/admin/clients/${t.id}`} className="font-medium hover:underline">
                           {t.label}
                         </Link>
                         {t.sub && <p className="text-xs text-muted">{t.sub}</p>}
                       </td>
-                      <td className="px-6 py-3 font-mono text-xs">{t.payments}</td>
-                      <td className="px-6 py-3 font-mono text-xs">{formatMoney(t.value, "INR")}</td>
-                      <td className="px-6 py-3">
+                      <td className="px-4 py-3 font-mono text-xs">{t.payments}</td>
+                      <td className="px-4 py-3 font-mono text-xs">{formatMoney(t.value, "INR")}</td>
+                      <td className="whitespace-nowrap px-4 py-3">
                         <span className="inline-flex items-center gap-2">
-                          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-fg/10">
-                            <span className="block h-full rounded-full" style={{ width: `${Math.min(100, share)}%`, background: SERIES[i % SERIES.length] }} />
+                          <span className="h-2 w-20 overflow-hidden rounded-full bg-fg/10">
+                            <span className="block h-full rounded-full" style={{ width: `${(t.value / (top[0]?.value || 1)) * 100}%`, background: SERIES[i % SERIES.length] }} />
                           </span>
                           <span className="font-mono text-xs text-muted">{share}%</span>
                         </span>
